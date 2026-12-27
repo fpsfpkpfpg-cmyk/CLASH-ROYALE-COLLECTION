@@ -1,34 +1,34 @@
 # CLASH COMMAND — F2P Collection Coach
 
-Dashboard personnel Clash Royale pour suivre la collection et prioriser les améliorations sans achats.
+Dashboard Clash Royale personnel, hébergé gratuitement avec GitHub Pages et GitHub Actions.
 
-## Fonctionnalités actuelles
-- Profil et collection réels via l'API officielle Supercell.
-- Historique récent des combats et fréquence d'utilisation des cartes (team[0] du battlelog).
-- Priorités provisoires calculées à partir de la fréquence d'utilisation et de l'écart au niveau maximal.
-- Inventaire privé saisi manuellement : or, jokers, livres et fragments, stocké localement dans le navigateur.
-- Clé API conservée côté serveur.
+## Fonctionnement
+- GitHub Actions interroge le proxy RoyaleAPI avec la clé stockée dans les Secrets GitHub.
+- Le workflow récupère le profil, la collection et les combats récents.
+- Il publie un instantané JSON dans le site GitHub Pages environ toutes les 6 heures.
+- Le tableau de bord est un site statique : aucun serveur Node/Express n'est nécessaire en production.
+- Les ressources privées (or, jokers, livres, fragments) restent dans le stockage local du navigateur.
 
-## API et configuration
-L'API officielle exige une clé développeur dont l'accès est limité à une adresse IP autorisée. Pour éviter de dépendre d'une IP sortante fixe de l'hébergeur, le projet utilise par défaut le proxy documenté par RoyaleAPI.
+## Activation GitHub Pages
+1. Ouvrir Settings → Pages.
+2. Dans Build and deployment → Source, choisir **GitHub Actions**.
+3. Ouvrir Settings → Secrets and variables → Actions → New repository secret.
+4. Nom : `CLASH_ROYALE_API_TOKEN`; valeur : ta clé API Supercell.
+5. Ouvrir Actions → **CLASH COMMAND — sync and publish** → Run workflow.
 
+Le workflow s'exécute ensuite automatiquement toutes les 6 heures.
+
+## Clé API Supercell
 1. Crée une clé sur https://developer.clashroyale.com/
-2. Dans les IP autorisées de cette clé, ajoute **45.79.218.79** (adresse indiquée par la documentation RoyaleAPI pour son proxy).
-3. Dans les variables d'environnement du serveur, renseigne `CLASH_ROYALE_API_TOKEN`.
-4. Laisse `CLASH_ROYALE_API_BASE_URL=https://proxy.royaleapi.dev/v1`.
+2. Dans les IP autorisées de cette clé, ajoute **45.79.218.79**, l'adresse indiquée par la documentation RoyaleAPI pour son proxy.
+3. Enregistre le token uniquement dans le secret GitHub `CLASH_ROYALE_API_TOKEN`. Ne le mets jamais dans un fichier du dépôt.
 
-Le proxy est un service tiers : il relaie les appels vers l'API Supercell. Pour utiliser directement l'API officielle, définis `CLASH_ROYALE_API_BASE_URL=https://api.clashroyale.com/v1` et autorise l'IP sortante fixe de ton serveur.
+Le proxy RoyaleAPI est un service tiers qui relaie les appels vers l'API Supercell.
 
-## Installation locale
-- Node.js 20+
-- `npm install`
-- Copier `.env.example` en `.env` et renseigner la clé.
-- `npm start`
-- Ouvrir `http://localhost:3000`
-
-Ne committe jamais `.env` et ne communique jamais ta clé API dans une conversation.
-
-## Limites à connaître
-L'API publique n'expose pas l'inventaire privé d'or, de jokers, de livres ni de fragments : saisie manuelle. Les recommandations actuelles sont des priorités de cartes jouées, pas encore des conseils de dépense : les coûts exacts, les cartes restantes requises, le deck de référence et les données de méta doivent être ajoutés et validés avant de conseiller de dépenser des ressources.
+## Limites et confidentialité
+- GitHub Pages avec GitHub Free nécessite un dépôt public. Le site publié est lui aussi accessible publiquement : ne pas y placer d'information privée. La collection et le profil Clash Royale sont des données de jeu publiques ; les stocks de ressources saisis dans le tableau de bord restent dans le navigateur.
+- GitHub Pages sert des fichiers statiques et n'exécute pas Express/Node côté serveur.
+- L'API publique n'expose pas l'or, les jokers, les livres ni les fragments : saisie manuelle.
+- Les recommandations sont encore provisoires : fréquence d'utilisation et écart au niveau maximal. Elles ne constituent pas encore un calcul exact des coûts d'amélioration.
 
 Projet indépendant, non affilié à Supercell.
