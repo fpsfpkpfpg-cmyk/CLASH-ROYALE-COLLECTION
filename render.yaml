@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: clash-command
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: 22
+      - key: DEFAULT_PLAYER_TAG
+        value: "8PUYC8QYG"
+      - key: CLASH_ROYALE_API_BASE_URL
+        value: https://proxy.royaleapi.dev/v1
+      - key: CLASH_ROYALE_API_TOKEN
+        sync: false
