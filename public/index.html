@@ -59,6 +59,26 @@
 /* Rarity-based upgrade planner */
 .upgrade-head,.upgrade-row{display:grid;grid-template-columns:1.05fr 2fr 1fr 1.15fr;align-items:center;gap:16px}.upgrade-head{padding:0 14px 9px;color:#91aac4;font-size:9px;letter-spacing:1px}.upgrade-row{padding:13px 14px;border:1px solid #3e6081;background:linear-gradient(145deg,#112a48,#0d2038);border-radius:10px;margin-bottom:8px}.upgrade-rarity{font-family:'Lilita One';font-size:14px;color:#fff4dd}.upgrade-progress{display:flex;align-items:center;gap:10px;min-width:0}.upgrade-percent{width:48px;flex-shrink:0;color:#ffdc7e;font-size:12px;font-weight:1000;text-align:right;font-variant-numeric:tabular-nums}.upgrade-track{height:10px;flex:1;min-width:45px;border-radius:20px;overflow:hidden;background:#07172a;border:1px solid #365675;box-shadow:inset 0 2px 4px #0008}.upgrade-fill{height:100%;width:0;border-radius:20px;background:linear-gradient(90deg,#49b98d,#8af0bd);box-shadow:0 0 10px #73e0b066;transition:width .5s ease}.upgrade-value{font-size:12px;font-weight:1000;color:#fff1cc;font-variant-numeric:tabular-nums;white-space:nowrap}.upgrade-value small{display:block;color:#9eb5cf;font-size:9px;font-weight:700;margin-top:2px}.upgrade-note{font-size:10px;margin:12px 0 0}.upgrade-empty{padding:18px;text-align:center;color:#a9bdd5;border:1px dashed #587596;border-radius:10px;font-size:12px}
 @media(max-width:700px){.upgrade-head,.upgrade-row{grid-template-columns:.8fr 1.5fr .9fr;gap:8px;padding-left:9px;padding-right:9px}.upgrade-head span:last-child{display:none}.upgrade-row .upgrade-missing{grid-column:2/4;margin-top:-3px}.upgrade-head span:nth-child(4){display:none}.upgrade-rarity{font-size:12px}.upgrade-value{font-size:11px}.upgrade-percent{width:42px;font-size:11px}}
+
+/* Clickable card collection and card detail modal */
+.cardrow{width:100%;text-align:left;color:inherit;font:inherit;cursor:pointer;transition:transform .15s,border-color .15s,filter .15s}
+.cardrow:hover{transform:translateY(-2px);border-color:#e8bd5b;filter:brightness(1.12)}
+.cardrow:focus-visible{outline:2px solid #ffe08a;outline-offset:2px}
+.card-modal[hidden]{display:none}
+.card-modal{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:18px;background:#020914c9;backdrop-filter:blur(5px)}
+.card-modal-box{position:relative;width:min(390px,100%);padding:24px;border:1px solid #d5aa52;border-radius:17px;background:linear-gradient(145deg,#244b75,#102744 72%);box-shadow:0 20px 60px #000b;text-align:center}
+.card-modal-close{position:absolute;top:10px;right:12px;width:34px;height:34px;border:1px solid #7895b4;border-radius:9px;background:#0a1c33;color:#fff;font-size:23px;line-height:1;cursor:pointer}
+.card-modal-art-wrap{display:grid;place-items:center;min-height:145px;margin:6px 0 12px}
+.card-modal-art{width:116px;height:140px;object-fit:contain;filter:drop-shadow(0 8px 9px #0009)}
+.card-modal-box .card-art-placeholder{width:116px;height:140px;font-size:54px}
+.card-modal-box h3{margin:4px 35px 3px;font:26px 'Lilita One';color:#fff4dc}
+.card-modal-rarity{color:#afc5dd;font-size:11px}
+.card-modal-count-label{margin-top:22px;color:#a9bfd7;font-size:10px;letter-spacing:1.5px}
+.card-modal-count{margin:2px 0 9px;font:38px 'Lilita One';color:#ffe08a;font-variant-numeric:tabular-nums}
+.card-modal-status{display:inline-block;padding:7px 12px;border:1px solid #9a7738;border-radius:8px;background:#493719;color:#ffdc7e;font-size:11px;font-weight:1000;letter-spacing:.7px}
+.card-modal-status.ready{background:#164a3b;border-color:#65d5a5;color:#91f2c4}
+.card-modal-hint{margin:12px 0 0;color:#b8cce1;font-size:11px;line-height:1.5}
+body.modal-open{overflow:hidden}
 </style>
 </head>
 <body>
@@ -128,5 +148,17 @@
 <section class="panel collection-panel"><div class="sectionhead"><div><div class="section-kicker"><span>✦</span> YOUR ARMY</div><h2>Card Collection</h2><p class="section-desc">Browse your cards and their levels.</p></div><label class="filter-wrap">⌕ <input id="filter" class="filter" placeholder="Search cards…" aria-label="Search cards"></label></div>
 <div id="collection" class="collection"><div class="empty">No collection loaded.</div></div></section>
 
+<div id="cardModal" class="card-modal" hidden role="dialog" aria-modal="true" aria-labelledby="cardModalName">
+ <div class="card-modal-box">
+  <button type="button" id="cardModalClose" class="card-modal-close" aria-label="Close card details">×</button>
+  <div id="cardModalArt" class="card-modal-art-wrap"></div>
+  <h3 id="cardModalName"></h3>
+  <div id="cardModalRarity" class="card-modal-rarity"></div>
+  <div class="card-modal-count-label">CARDS OWNED / NEEDED FOR NEXT LEVEL</div>
+  <div id="cardModalCount" class="card-modal-count">— / —</div>
+  <div id="cardModalStatus" class="card-modal-status">—</div>
+  <p id="cardModalHint" class="card-modal-hint"></p>
+ </div>
+</div>
 <footer><div class="footer-mark">♛</div><b>CLASH COMMAND</b><span>An independent project, not affiliated with Supercell.</span><span>Built to help you progress without spending.</span></footer>
 </main><script src="./app.js?v=20261230-upgrade-planner-1"></script></body></html>
