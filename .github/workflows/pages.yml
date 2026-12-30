@@ -36,16 +36,41 @@ jobs:
           if (!/^[0289PYLQGRJCUV]+$/.test(tag)) throw new Error('PLAYER_TAG invalide');
           const base = process.env.CR_API.replace(/\/$/, '');
           async function get(path) {
-            const r = await fetch(base + path, { headers: { Authorization: 'Bearer ' + token, Accept: 'application/json' } });
-            const body = await r.json().catch(() => ({}));
-            if (!r.ok) throw new Error(body.message || 'Clash Royale API error ' + r.status);
-            return body;
+            let lastError;
+            for (let attempt = 1; attempt <= 3; attempt++) {
+              try {
+                const r = await fetch(base + path, {
+                  headers: { Authorization: 'Bearer ' + token, auth: token, Accept: 'application/json' },
+                  signal: AbortSignal.timeout(20000)
+                });
+                const raw = await r.text();
+                let body = {};
+                try { body = raw ? JSON.parse(raw) : {}; } catch {}
+                if (!r.ok) {
+                  const detail = body.message || body.reason || raw.slice(0, 180) || r.statusText;
+                  throw new Error('HTTP ' + r.status + ' sur ' + path + ' : ' + detail);
+                }
+                return body;
+              } catch (error) {
+                lastError = error;
+                if (attempt < 3) await new Promise(resolve => setTimeout(resolve, attempt * 1500));
+              }
+            }
+            throw lastError;
           }
-          const encoded = '%23' + encodeURIComponent(tag);
-          const [player, battles] = await Promise.all([
-            get('/players/' + encoded),
-            get('/players/' + encoded + '/battlelog')
-          ]);
+          const encoded = encodeURIComponent('#' + tag);
+          // Le profil est indispensable. L'historique de combats est facultatif :
+          // une erreur sur battlelog ne doit jamais empêcher l'affichage de la collection.
+          const player = await get('/players/' + encoded);
+          let battles = [];
+          let battleError = null;
+          try {
+            const result = await get('/players/' + encoded + '/battlelog');
+            battles = Array.isArray(result) ? result : [];
+          } catch (error) {
+            battleError = error.message;
+            console.warn('Battlelog indisponible : ' + battleError);
+          }
           const usage = new Map();
           const recentBattles = (Array.isArray(battles) ? battles : []).slice(0, 30).map((battle) => {
             const own = battle.team?.[0] || {};
@@ -105,9 +130,9 @@ jobs:
           });
           fs.mkdirSync('_site/data', { recursive: true });
           fs.writeFileSync('_site/data/analysis.json', JSON.stringify({
-            tag, generatedAt: new Date().toISOString(), battleCount, battles: recentBattles, player
+            tag, generatedAt: new Date().toISOString(), battleCount, battles: recentBattles, battleError, player
           }));
-          console.log('Fetched ' + player.cards.length + ' cards; ' + battleCount + ' battles.');
+          console.log('Profil récupéré : ' + (player.name || tag) + ' ; ' + (player.cards || []).length + ' cartes ; ' + battleCount + ' combats.' + (battleError ? ' Battlelog : ' + battleError : ''));
           NODE
       - name: Prepare static site
         run: |
