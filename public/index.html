@@ -99,26 +99,26 @@
   <div class="sectionhead"><div><div class="section-kicker"><span>✦</span> COLLECTION</div><h2>Ressources de collection</h2><p class="section-desc">Tes réserves principales, réunies au même endroit.</p></div><span class="pill pill-elixir">PROGRESSION</span></div>
   <p class="muted resource-note">L'or et les gemmes ne sont pas fournis par l'API publique. Renseigne tes stocks : ils seront sauvegardés sur cet appareil.</p>
   <div class="collection-wallet">
-    <label class="wallet-resource wallet-gold"><span class="wallet-art">🪙</span><span class="wallet-label">OR</span><span class="wallet-hint">Réserve disponible</span><input type="number" min="0" id="gold" placeholder="Ex. 125 000" inputmode="numeric"></label>
-    <label class="wallet-resource wallet-gems"><span class="wallet-art">💎</span><span class="wallet-label">GEMMES</span><span class="wallet-hint">Gemmes disponibles</span><input type="number" min="0" id="gems" placeholder="Ex. 850" inputmode="numeric"></label>
+    <label class="wallet-resource wallet-gold"><span class="wallet-art">🪙</span><span class="wallet-label">OR</span><span class="wallet-hint">Réserve disponible</span><input type="text" inputmode="numeric" id="gold" placeholder="Ex. 125 000" inputmode="numeric"></label>
+    <label class="wallet-resource wallet-gems"><span class="wallet-art">💎</span><span class="wallet-label">GEMMES</span><span class="wallet-hint">Gemmes disponibles</span><input type="text" inputmode="numeric" id="gems" placeholder="Ex. 850" inputmode="numeric"></label>
   </div>
 </section>
 <section class="panel resources-panel"><div class="sectionhead"><div><div class="section-kicker"><span>✦</span> OBJETS MAGIQUES</div><h2>Réserve d'objets magiques</h2><p class="section-desc">Suis tes jokers, potions boostantes et ressources spéciales.</p></div><span class="pill pill-elixir"><span class="elixir-gem"></span> INVENTAIRE F2P</span></div>
 <p class="muted resource-note">Ces stocks privés ne sont pas fournis par l'API publique. Tes valeurs sont enregistrées uniquement dans ton navigateur.</p>
 <div class="resources" id="resources">
-<label><span class="resource-symbol common-symbol">✦</span>Joker commun<input type="number" min="0" id="common" placeholder="0"></label>
-<label><span class="resource-symbol rare-symbol">✦</span>Joker rare<input type="number" min="0" id="rare" placeholder="0"></label>
-<label><span class="resource-symbol epic-symbol">✦</span>Joker épique<input type="number" min="0" id="epic" placeholder="0"></label>
-<label><span class="resource-symbol legendary-symbol">✦</span>Joker légendaire<input type="number" min="0" id="legendary" placeholder="0"></label>
-<label><span class="resource-symbol champion-symbol">♛</span>Joker champion<input type="number" min="0" id="champion" placeholder="0"></label>
-<label><span class="resource-symbol book-symbol">⚗</span>Potion boostante<input type="number" min="0" id="potionBoost" placeholder="0"></label>
-<label><span class="resource-symbol elixir-symbol">◆</span>Fragments d'évolution<input type="number" min="0" id="shards" placeholder="0"></label>
-<label><span class="resource-symbol heroic-symbol">✧</span>Pièces héroïques<input type="number" min="0" id="heroicCoins" placeholder="0"></label>
-<label><span class="resource-symbol epic-symbol">💠</span>Cristaux<input type="number" min="0" id="crystals" placeholder="0"></label>
-<label><span class="resource-symbol legendary-symbol">⭐</span>Étoiles<input type="number" min="0" id="stars" placeholder="0"></label>
-</div><div class="resource-actions"><button class="blue-button" id="saveResources">♜ Enregistrer mon inventaire</button><span id="saved" class="muted"></span></div>
+<label><span class="resource-symbol common-symbol">✦</span>Joker commun<input type="text" inputmode="numeric" id="common" placeholder="0"></label>
+<label><span class="resource-symbol rare-symbol">✦</span>Joker rare<input type="text" inputmode="numeric" id="rare" placeholder="0"></label>
+<label><span class="resource-symbol epic-symbol">✦</span>Joker épique<input type="text" inputmode="numeric" id="epic" placeholder="0"></label>
+<label><span class="resource-symbol legendary-symbol">✦</span>Joker légendaire<input type="text" inputmode="numeric" id="legendary" placeholder="0"></label>
+<label><span class="resource-symbol champion-symbol">♛</span>Joker champion<input type="text" inputmode="numeric" id="champion" placeholder="0"></label>
+<label><span class="resource-symbol book-symbol">⚗</span>Potion boostante<input type="text" inputmode="numeric" id="potionBoost" placeholder="0"></label>
+<label><span class="resource-symbol elixir-symbol">◆</span>Fragments d'évolution<input type="text" inputmode="numeric" id="shards" placeholder="0"></label>
+<label><span class="resource-symbol heroic-symbol">✧</span>Pièces héroïques<input type="text" inputmode="numeric" id="heroicCoins" placeholder="0"></label>
+<label><span class="resource-symbol epic-symbol">💠</span>Cristaux<input type="text" inputmode="numeric" id="crystals" placeholder="0"></label>
+<label><span class="resource-symbol legendary-symbol">⭐</span>Étoiles<input type="text" inputmode="numeric" id="stars" placeholder="0"></label>
+</div><div class="resource-actions"><span id="saved" class="muted">✦ Sauvegarde automatique activée.</span></div>
 </section>
 <section class="panel collection-panel"><div class="sectionhead"><div><div class="section-kicker"><span>✦</span> TON ARMÉE</div><h2>Collection de cartes</h2><p class="section-desc">Retrouve tes cartes et leurs niveaux.</p></div><label class="filter-wrap">⌕ <input id="filter" class="filter" placeholder="Rechercher une carte…" aria-label="Rechercher une carte"></label></div>
 <div id="collection" class="collection"><div class="empty">Aucune collection chargée.</div></div></section>
 <footer><div class="footer-mark">♛</div><b>CLASH COMMAND</b><span>Projet indépendant non affilié à Supercell.</span><span>Fait pour progresser sans dépenser.</span></footer>
-</main><script src="./app.js?v=20261230-collection-items-3"></script></body></html>
+</main><script src="./app.js?v=20261230-number-format-4"></script></body></html>
