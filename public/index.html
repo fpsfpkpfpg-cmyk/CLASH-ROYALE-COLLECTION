@@ -87,6 +87,14 @@
 .card-modal-status.ready{background:#164a3b;border-color:#65d5a5;color:#91f2c4}
 .card-modal-hint{margin:12px 0 0;color:#b8cce1;font-size:11px;line-height:1.5}
 body.modal-open{overflow:hidden}
+
+/* Card collection status: gold for max level, green when ready to upgrade. */
+.cardrow.maxed{background:linear-gradient(135deg,#80601f 0%,#624516 52%,#3d2b10 100%)!important;border:1px solid #ffe08a!important;box-shadow:inset 0 1px 0 #fff0b8aa,0 0 15px #e6b94a55!important}
+.cardrow.maxed b,.cardrow.maxed small{color:#fff0b8!important}.cardrow.maxed .level{color:#342306;background:#f4cf70;border-color:#fff0b8}
+.cardrow.upgradeable{background:linear-gradient(135deg,#164b35 0%,#103b2b 55%,#0b2b21 100%)!important;border:1px solid #65d99a!important;box-shadow:inset 0 1px 0 #b5f5ce33,0 0 12px #38c77a33!important}
+.cardrow.upgradeable b{color:#d9ffe8!important}.cardrow.upgradeable small{color:#9fe2b9!important}
+.cardrow.upgradeable .level{color:#d9ffe8;background:#17643f;border-color:#65d99a;display:flex;flex-direction:column;align-items:center;gap:3px}
+.cardrow .level small{font-size:7px;line-height:1;font-weight:1000;letter-spacing:.35px;color:#a8f4c7;margin:0}
 </style>
 </head>
 <body>
@@ -169,4 +177,4 @@ body.modal-open{overflow:hidden}
  </div>
 </div>
 <footer><div class="footer-mark">♛</div><b>CLASH COMMAND</b><span>An independent project, not affiliated with Supercell.</span><span>Built to help you progress without spending.</span></footer>
-</main><script src="./app.js?v=20261230-hide-zero-card-count-2"></script></body></html>
+</main><script src="./app.js?v=20261230-upgradeable-cards-3"></script></body></html>
