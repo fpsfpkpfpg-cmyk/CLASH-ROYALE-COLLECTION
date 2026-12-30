@@ -1,5 +1,5 @@
 let cards=[];let player=null;let recentBattles=[];let battleFilter="all";const $=id=>document.getElementById(id);
-const fields=["gold","common","rare","epic","legendary","champion","books","shards","seasonTokens"];
+const fields=["gold","common","rare","epic","legendary","champion","books","shards"];
 function resources(){return Object.fromEntries(fields.filter(k=>$(k)).map(k=>[k,Number($(k).value)||0]));}
 function loadResources(){try{const r=JSON.parse(localStorage.getItem("cc_resources")||"{}");fields.forEach(k=>{if($(k))$(k).value=r[k]??"";});}catch{}}
 $("saveResources").onclick=()=>{localStorage.setItem("cc_resources",JSON.stringify(resources()));$("saved").textContent="✦ Trésor enregistré sur cet appareil.";updateSeasonTokens()};
@@ -9,10 +9,6 @@ function rankedName(p){
  const n=p.currentPathOfLegendSeasonResult?.leagueNumber;
  const names={1:"Master I",2:"Master II",3:"Master III",4:"Champion",5:"Grand Champion",6:"Royal Champion",7:"Ultimate Champion"};
  return n?names[n]||"Classé":"Non classé";
-}
-function updateSeasonTokens(){
- const v=Number($("seasonTokens")?.value||0);
- $("profileSeasonTokens").textContent=v?v.toLocaleString("fr-FR"):"—";
 }
 function parseBattleDate(s){
  const m=/^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})/.exec(s||"");
@@ -42,5 +38,5 @@ async function sync(){$("load").disabled=true;$("load").textContent="Chargement�
 const seasonalRoad=player.progress?.[currentSeasonKey]||null;
 const seasonalTrophies=Number(seasonalRoad?.trophies);
 const displayedTrophies=Number.isFinite(seasonalTrophies)&&seasonalTrophies>=14000?seasonalTrophies:Number(player.trophies);
-$("profileTrophies").textContent=Number.isFinite(displayedTrophies)?displayedTrophies.toLocaleString("fr-FR"):"—";$("profileRank").textContent=rankedName(player);$("rankBadge").querySelector("b").textContent=rankedName(player);$("rankBadge").querySelector("span").textContent=rankedName(player)==="Non classé"?"♛":"🏅";$("tag").value="#"+(data.tag||"8PUYC8QYG");$("sync").textContent="Dernière synchronisation · "+new Date(data.generatedAt).toLocaleString("fr-FR")+" · "+data.battleCount+" combats";$("status").textContent="Données synchronisées";$("notice").innerHTML='<span class="notice-icon">✦</span><span>Collection réelle récupérée via GitHub Actions. Mise à jour automatique environ toutes les 6 heures. Les ressources privées restent enregistrées dans ton navigateur.</span>';$("notice").style.borderColor="#6d9d7e";$("notice").style.background="linear-gradient(90deg,#214b3d,#203d35)";recentBattles=data.battles||[];updateSeasonTokens();recommend(player,data.battleCount);render();renderBattles();}catch(e){$("status").textContent="En attente des données";$("sync").textContent="Synchronisation indisponible";$("notice").textContent=e.message;}finally{$("load").disabled=false;$("load").innerHTML="<span>↻</span> Actualiser";}}
-$("load").onclick=sync;$("filter").oninput=render;$("seasonTokens").oninput=updateSeasonTokens;loadResources();sync();
+$("profileTrophies").textContent=Number.isFinite(displayedTrophies)?displayedTrophies.toLocaleString("fr-FR"):"—";$("profileRank").textContent=rankedName(player);$("rankBadge").querySelector("b").textContent=rankedName(player);$("rankBadge").querySelector("span").textContent=rankedName(player)==="Non classé"?"♛":"🏅";$("tag").value="#"+(data.tag||"8PUYC8QYG");$("sync").textContent="Dernière synchronisation · "+new Date(data.generatedAt).toLocaleString("fr-FR")+" · "+data.battleCount+" combats";$("status").textContent="Données synchronisées";$("notice").innerHTML='<span class="notice-icon">✦</span><span>Collection réelle récupérée via GitHub Actions. Mise à jour automatique environ toutes les 6 heures. Les ressources privées restent enregistrées dans ton navigateur.</span>';$("notice").style.borderColor="#6d9d7e";$("notice").style.background="linear-gradient(90deg,#214b3d,#203d35)";recentBattles=data.battles||[];recommend(player,data.battleCount);render();renderBattles();}catch(e){$("status").textContent="En attente des données";$("sync").textContent="Synchronisation indisponible";$("notice").textContent=e.message;}finally{$("load").disabled=false;$("load").innerHTML="<span>↻</span> Actualiser";}}
+$("load").onclick=sync;$("filter").oninput=render;loadResources();sync();
