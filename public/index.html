@@ -41,6 +41,20 @@
 .treasure-gems input{border-color:#78649e}
 .resources-subtitle{font:400 16px 'Lilita One',sans-serif;color:#dce9f7;letter-spacing:.5px;margin:5px 0 0}
 @media(max-width:560px){.treasure-highlight{gap:9px}.treasure-resource{grid-template-columns:1fr;grid-template-rows:auto auto auto auto;gap:4px;padding:12px;min-height:0}.treasure-art{grid-row:auto;width:42px;height:42px;font-size:25px;margin-bottom:4px}.treasure-label{font-size:15px}.treasure-hint{font-size:9px}.treasure-resource input{grid-column:1;font-size:15px;margin-top:5px}}
+
+/* Rubrique Collection : or et gemmes */
+.collection-wallet{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;margin:17px 0 2px}
+.wallet-resource{display:grid;grid-template-columns:64px 1fr;grid-template-rows:auto auto 1fr;align-items:center;column-gap:14px;min-height:145px;padding:18px 20px;border-radius:15px;overflow:hidden;border:1px solid #d5a94c;background:linear-gradient(135deg,#59421f,#263b58 85%);box-shadow:0 6px 0 #08172a,0 12px 24px #0004}
+.wallet-gems{border-color:#a88add;background:linear-gradient(135deg,#3b2b65,#18385d 85%)}
+.wallet-art{grid-row:1/4;display:grid;place-items:center;width:60px;height:60px;border-radius:16px;background:#ffe5a333;border:1px solid #ffe4a077;font-size:36px}
+.wallet-gems .wallet-art{background:#d7b7ff22;border-color:#d6b7ff77}
+.wallet-label{font:400 20px 'Lilita One',sans-serif;letter-spacing:1.2px;color:#ffe08a}
+.wallet-gems .wallet-label{color:#d8b8ff}
+.wallet-hint{font-size:10px;color:#c3d1e2}
+.wallet-resource input{grid-column:2;width:100%;margin-top:8px;height:40px;font-size:17px;font-weight:900;background:#08182c;border-color:#8c754b}
+.wallet-gems input{border-color:#78649e}
+.heroic-symbol{background:linear-gradient(135deg,#ffe9a1,#d9a64a);color:#61400c;border:1px solid #fff0b0}
+@media(max-width:560px){.collection-wallet{gap:9px}.wallet-resource{grid-template-columns:1fr;grid-template-rows:auto auto auto auto;gap:4px;padding:12px;min-height:0}.wallet-art{grid-row:auto;width:44px;height:44px;font-size:26px;margin-bottom:4px}.wallet-label{font-size:16px}.wallet-resource input{grid-column:1;font-size:15px;margin-top:5px}}
 </style>
 </head>
 <body>
@@ -81,13 +95,16 @@
   <div class="sectionhead"><div><div class="section-kicker"><span>✦</span> LE CONSEIL DU ROI</div><h2>Améliorations recommandées</h2><p class="section-desc">Les cartes qui méritent tes prochaines ressources.</p></div><span class="pill"><span class="pill-dot"></span> ANALYSE DE COLLECTION</span></div>
   <div id="recommendations" class="recommendations"><div class="empty">Synchronise ton compte pour calculer tes priorités d'amélioration.</div></div>
 </section>
-<section class="panel resources-panel"><div class="sectionhead"><div><div class="section-kicker"><span>✦</span> TON TRÉSOR</div><h2>Réserve de ressources</h2><p class="section-desc">Garde un œil sur tes stocks et évite les dépenses inutiles.</p></div><span class="pill pill-elixir"><span class="elixir-gem"></span> INVENTAIRE F2P</span></div>
-<p class="muted resource-note">Les stocks privés ne sont pas fournis par l'API publique. Tes valeurs sont enregistrées uniquement dans ton navigateur.</p>
-<div class="treasure-highlight">
-<label class="treasure-resource treasure-gold"><span class="treasure-art">🪙</span><span class="treasure-label">OR</span><span class="treasure-hint">Ta réserve d'or</span><input type="number" min="0" id="gold" placeholder="Ex. 125 000" inputmode="numeric"></label>
-<label class="treasure-resource treasure-gems"><span class="treasure-art">💎</span><span class="treasure-label">GEMMES</span><span class="treasure-hint">Tes gemmes disponibles</span><input type="number" min="0" id="gems" placeholder="Ex. 850" inputmode="numeric"></label>
-</div>
-<h3 class="resources-subtitle">Autres ressources</h3>
+<section class="panel collection-resources-panel">
+  <div class="sectionhead"><div><div class="section-kicker"><span>✦</span> COLLECTION</div><h2>Ressources de collection</h2><p class="section-desc">Tes réserves principales, réunies au même endroit.</p></div><span class="pill pill-elixir">PROGRESSION</span></div>
+  <p class="muted resource-note">L'or et les gemmes ne sont pas fournis par l'API publique. Renseigne tes stocks : ils seront sauvegardés sur cet appareil.</p>
+  <div class="collection-wallet">
+    <label class="wallet-resource wallet-gold"><span class="wallet-art">🪙</span><span class="wallet-label">OR</span><span class="wallet-hint">Réserve disponible</span><input type="number" min="0" id="gold" placeholder="Ex. 125 000" inputmode="numeric"></label>
+    <label class="wallet-resource wallet-gems"><span class="wallet-art">💎</span><span class="wallet-label">GEMMES</span><span class="wallet-hint">Gemmes disponibles</span><input type="number" min="0" id="gems" placeholder="Ex. 850" inputmode="numeric"></label>
+  </div>
+</section>
+<section class="panel resources-panel"><div class="sectionhead"><div><div class="section-kicker"><span>✦</span> OBJETS MAGIQUES</div><h2>Réserve d'objets magiques</h2><p class="section-desc">Suis tes jokers, livres et ressources spéciales.</p></div><span class="pill pill-elixir"><span class="elixir-gem"></span> INVENTAIRE F2P</span></div>
+<p class="muted resource-note">Ces stocks privés ne sont pas fournis par l'API publique. Tes valeurs sont enregistrées uniquement dans ton navigateur.</p>
 <div class="resources" id="resources">
 <label><span class="resource-symbol common-symbol">✦</span>Jokers communs<input type="number" min="0" id="common" placeholder="0"></label>
 <label><span class="resource-symbol rare-symbol">✦</span>Jokers rares<input type="number" min="0" id="rare" placeholder="0"></label>
@@ -96,10 +113,10 @@
 <label><span class="resource-symbol champion-symbol">♛</span>Jokers champions<input type="number" min="0" id="champion" placeholder="0"></label>
 <label><span class="resource-symbol book-symbol">▤</span>Livres<input type="number" min="0" id="books" placeholder="0"></label>
 <label><span class="resource-symbol elixir-symbol">◆</span>Fragments d'évolution<input type="number" min="0" id="shards" placeholder="0"></label>
-
-</div><div class="resource-actions"><button class="blue-button" id="saveResources">♜ Enregistrer mon trésor</button><span id="saved" class="muted"></span></div>
+<label><span class="resource-symbol heroic-symbol">✧</span>Pièces héroïques<input type="number" min="0" id="heroicCoins" placeholder="0"></label>
+</div><div class="resource-actions"><button class="blue-button" id="saveResources">♜ Enregistrer mon inventaire</button><span id="saved" class="muted"></span></div>
 </section>
 <section class="panel collection-panel"><div class="sectionhead"><div><div class="section-kicker"><span>✦</span> TON ARMÉE</div><h2>Collection de cartes</h2><p class="section-desc">Retrouve tes cartes et leurs niveaux.</p></div><label class="filter-wrap">⌕ <input id="filter" class="filter" placeholder="Rechercher une carte…" aria-label="Rechercher une carte"></label></div>
 <div id="collection" class="collection"><div class="empty">Aucune collection chargée.</div></div></section>
 <footer><div class="footer-mark">♛</div><b>CLASH COMMAND</b><span>Projet indépendant non affilié à Supercell.</span><span>Fait pour progresser sans dépenser.</span></footer>
-</main><script src="./app.js?v=20261230-sync-fix"></script></body></html>
+</main><script src="./app.js?v=20261230-collection-heroic"></script></body></html>
