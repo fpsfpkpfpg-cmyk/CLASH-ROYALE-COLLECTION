@@ -76,7 +76,23 @@ function renderUpgradeProgress(){
  }).join("");
  root.innerHTML=rows||'<div class="upgrade-empty">No cards found in your collection yet.</div>';
 }
-function render(){const q=$("filter").value.toLowerCase();const list=cards.map((c,index)=>({...c,_index:index})).filter(c=>c.name.toLowerCase().includes(q)).sort((a,b)=>a.name.localeCompare(b.name));$("collection").innerHTML=list.map(c=>{const maxLevel=Number(c.maxLevel)||16;const level=Number(c.level)||1;const maxed=level>=maxLevel;const rarity=String(c.rarity||"").toLowerCase();const needed=upgradeRequirements[rarity]?.cards?.[level+1];const upgradeable=!maxed&&Number.isFinite(Number(needed))&&Number(c.count||0)>=Number(needed);return '<button type="button" class="cardrow'+(maxed?' maxed':upgradeable?' upgradeable':'')+'" data-card-index="'+c._index+'" aria-label="View '+esc(c.name)+' card details"><span class="card-main">'+art(c)+'<span><b>'+esc(c.name)+'</b><small>'+(c.rarity||"Card")+(Number(c.count||0)>0?' · '+Number(c.count||0).toLocaleString('fr-FR')+' cards':'')+' · '+(c.usageRate||0)+' % of battles</small></span></span><span class="level">'+(maxed?'MAX':'Lvl. '+level+' / '+maxLevel+(upgradeable?'<small>UPGRADEABLE</small>':''))+'</span></button>';}).join("")||'<div class="empty">No results.</div>';}
+function render(){
+ const q=$("filter").value.toLowerCase();
+ const rarityOrder=[["common","Common"],["rare","Rare"],["epic","Epic"],["legendary","Legendary"],["champion","Champion"]];
+ const filtered=cards.map((c,index)=>({...c,_index:index})).filter(c=>c.name.toLowerCase().includes(q));
+ const groups=rarityOrder.map(([key,label])=>{
+  const group=filtered.filter(c=>String(c.rarity||"").toLowerCase()===key).sort((a,b)=>a.name.localeCompare(b.name));
+  if(!group.length)return "";
+  const rows=group.map(c=>{
+   const maxLevel=Number(c.maxLevel)||16,level=Number(c.level)||1,maxed=level>=maxLevel;
+   const rarity=String(c.rarity||"").toLowerCase(),needed=upgradeRequirements[rarity]?.cards?.[level+1];
+   const upgradeable=!maxed&&Number.isFinite(Number(needed))&&Number(c.count||0)>=Number(needed);
+   return '<button type="button" class="cardrow'+(maxed?' maxed':upgradeable?' upgradeable':'')+'" data-card-index="'+c._index+'" aria-label="View '+esc(c.name)+' card details"><span class="card-main">'+art(c)+'<span><b>'+esc(c.name)+'</b><small>'+(c.rarity||"Card")+(Number(c.count||0)>0?' · '+Number(c.count||0).toLocaleString('fr-FR')+' cards':'')+' · '+(c.usageRate||0)+' % of battles</small></span></span><span class="level">'+(maxed?'MAX':'Lvl. '+level+' / '+maxLevel+(upgradeable?'<small>UPGRADEABLE</small>':''))+'</span></button>';
+  }).join("");
+  return '<section class="rarity-group rarity-'+key+'"><div class="rarity-heading"><h3>'+label+'</h3><span>'+group.length+' cards</span></div><div class="rarity-cards">'+rows+'</div></section>';
+ }).join("");
+ $("collection").innerHTML=groups||'<div class="empty">No results.</div>';
+}
 function openCardDetails(index){const card=cards[index];if(!card)return;const rarity=String(card.rarity||"").toLowerCase();const rules=upgradeRequirements[rarity];const level=Math.max(rules?.start||1,Number(card.level)||rules?.start||1);const owned=Math.max(0,Number(card.count)||0);const needed=level>=16?null:Number(rules?.cards?.[level+1]);$("cardModalArt").innerHTML=art(card,"card-modal-art");$("cardModalName").textContent=card.name;$("cardModalRarity").textContent=(card.rarity||"Card")+" · Level "+level+" / 16";$("cardModalCount").textContent=needed===null?"MAX":owned.toLocaleString("fr-FR")+" / "+(Number.isFinite(needed)?needed.toLocaleString("fr-FR"):"—");const ready=needed!==null&&Number.isFinite(needed)&&owned>=needed;$("cardModalStatus").textContent=level>=16?"MAX LEVEL":ready?"UPGRADEABLE":needed===null?"Requirement unavailable":"Not upgradeable yet";$("cardModalStatus").className="card-modal-status"+(ready?" ready":"");$("cardModalHint").textContent=level>=16?"This card is already at the maximum level.":needed===null?"The next-level requirement is not configured.":ready?"You have enough cards for the next upgrade.":(needed-owned).toLocaleString("fr-FR")+" more cards needed for the next upgrade.";$("cardModal").hidden=false;document.body.classList.add("modal-open");$("cardModalClose").focus();}
 function closeCardDetails(){$("cardModal").hidden=true;document.body.classList.remove("modal-open");}
 $("collection").addEventListener("click",e=>{const row=e.target.closest("[data-card-index]");if(row)openCardDetails(Number(row.dataset.cardIndex));});
