@@ -52,9 +52,24 @@ jobs:
             battleCount++;
             for (const card of own.cards) usage.set(card.name, (usage.get(card.name) || 0) + 1);
           }
+          // Supercell API levels are rarity-relative (e.g. a Legendary level 8 is game level 16).
+          // Convert every card to the current unified in-game scale, where the cap is 16.
           player.cards = (player.cards || []).map(card => {
             const used = usage.get(card.name) || 0;
-            return { ...card, usageBattles: used, usageRate: battleCount ? Math.round(used / battleCount * 100) : 0 };
+            const apiMaxLevel = Number(card.maxLevel);
+            const apiLevel = Number(card.level);
+            const level = Number.isFinite(apiLevel) && Number.isFinite(apiMaxLevel)
+              ? Math.min(16, apiLevel + Math.max(0, 16 - apiMaxLevel))
+              : apiLevel;
+            return {
+              ...card,
+              apiLevel,
+              apiMaxLevel,
+              level,
+              maxLevel: 16,
+              usageBattles: used,
+              usageRate: battleCount ? Math.round(used / battleCount * 100) : 0
+            };
           });
           fs.mkdirSync('_site/data', { recursive: true });
           fs.writeFileSync('_site/data/analysis.json', JSON.stringify({
