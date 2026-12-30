@@ -1,7 +1,9 @@
 let cards=[];let player=null;let recentBattles=[];let battleFilter="all";const $=id=>document.getElementById(id);
 const fields=["gold","gems","common","rare","epic","legendary","champion","potionBoost","shards","heroicCoins","crystals","stars"];
-function resources(){return Object.fromEntries(fields.filter(k=>$(k)).map(k=>[k,Number($(k).value)||0]));}
-function loadResources(){try{const r=JSON.parse(localStorage.getItem("cc_resources")||"{}");if(r.potionBoost===undefined&&r.books!==undefined)r.potionBoost=r.books;fields.forEach(k=>{if($(k))$(k).value=r[k]??"";});}catch{}}
+function numericValue(value){const digits=String(value??"").replace(/[^0-9]/g,"");return digits?Number(digits):0;}
+function formatValue(value){return numericValue(value).toLocaleString("fr-FR").replace(/\u202f/g," ");}
+function resources(){return Object.fromEntries(fields.filter(k=>$(k)).map(k=>[k,numericValue($(k).value)]));}
+function loadResources(){try{const r=JSON.parse(localStorage.getItem("cc_resources")||"{}");if(r.potionBoost===undefined&&r.books!==undefined)r.potionBoost=r.books;fields.forEach(k=>{if($(k))$(k).value=r[k]===undefined?"":formatValue(r[k]);});}catch{}}
 function saveResources(){try{localStorage.setItem("cc_resources",JSON.stringify(resources()));$("saved").textContent="✦ Inventaire sauvegardé automatiquement sur cet appareil.";}catch(e){$("saved").textContent="Sauvegarde impossible : stockage du navigateur indisponible.";}}
 fields.forEach(k=>{if($(k)){ $(k).addEventListener("input",saveResources); $(k).addEventListener("change",saveResources); }});
 $("saveResources").onclick=saveResources;
