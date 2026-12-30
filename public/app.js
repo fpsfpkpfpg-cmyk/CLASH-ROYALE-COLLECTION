@@ -6,7 +6,7 @@ function resources(){return Object.fromEntries(fields.filter(k=>$(k)).map(k=>[k,
 function loadResources(){try{const r=JSON.parse(localStorage.getItem("cc_resources")||"{}");if(r.potionBoost===undefined&&r.books!==undefined)r.potionBoost=r.books;fields.forEach(k=>{if($(k))$(k).value=r[k]===undefined?"":formatValue(r[k]);});}catch{}}
 function saveResources(){try{localStorage.setItem("cc_resources",JSON.stringify(resources()));$("saved").textContent="✦ Inventaire sauvegardé automatiquement sur cet appareil.";}catch(e){$("saved").textContent="Sauvegarde impossible : stockage du navigateur indisponible.";}}
 fields.forEach(k=>{if($(k)){ $(k).addEventListener("input",saveResources); $(k).addEventListener("change",saveResources); }});
-$("saveResources").onclick=saveResources;
+// Sauvegarde automatique : aucun bouton nécessaire.
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function art(c,cls="card-art"){const src=c.iconUrls?.medium||c.iconUrls?.evolutionMedium||"";return src?'<img class="'+cls+'" src="'+esc(src)+'" alt="" loading="lazy" onerror="this.style.display=\'none\'">':'<span class="card-art-placeholder">♛</span>';}
 function rankedName(p){
