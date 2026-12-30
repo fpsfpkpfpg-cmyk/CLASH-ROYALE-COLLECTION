@@ -31,7 +31,7 @@ jobs:
           const token = process.env.CR_TOKEN;
           if (!token) throw new Error('Secret CLASH_ROYALE_API_TOKEN manquant dans GitHub Settings → Secrets and variables → Actions.');
           const tag = (process.env.PLAYER_TAG || '').replace(/^#/, '').toUpperCase();
-          if (!/^[0289CGJLPQRUV]+$/.test(tag)) throw new Error('PLAYER_TAG invalide');
+          if (!/^[0289PYLQGRJCUV]+$/.test(tag)) throw new Error('PLAYER_TAG invalide');
           const base = process.env.CR_API.replace(/\/$/, '');
           async function get(path) {
             const r = await fetch(base + path, { headers: { Authorization: 'Bearer ' + token, Accept: 'application/json' } });
