@@ -45,6 +45,28 @@ jobs:
             get('/players/' + encoded + '/battlelog')
           ]);
           const usage = new Map();
+          const recentBattles = (Array.isArray(battles) ? battles : []).slice(0, 30).map((battle) => {
+            const own = battle.team?.[0] || {};
+            const enemy = battle.opponent?.[0] || {};
+            let result = "unknown";
+            if (typeof battle.boatBattleWon === "boolean") result = battle.boatBattleWon ? "win" : "loss";
+            else if (own.trophyChange && enemy.trophyChange &&
+                     Math.sign(own.trophyChange) !== Math.sign(enemy.trophyChange)) {
+              result = own.trophyChange > 0 ? "win" : "loss";
+            } else if (Number.isFinite(own.crowns) && Number.isFinite(enemy.crowns)) {
+              result = own.crowns > enemy.crowns ? "win" : own.crowns < enemy.crowns ? "loss" : "draw";
+            }
+            return {
+              time: battle.battleTime || "",
+              type: battle.type || "",
+              mode: battle.gameMode?.name || battle.type || "Combat",
+              ranked: battle.type === "pathOfLegend",
+              result,
+              crowns: own.crowns ?? null,
+              opponentCrowns: enemy.crowns ?? null,
+              opponent: enemy.name || "Adversaire"
+            };
+          });
           let battleCount = 0;
           for (const battle of Array.isArray(battles) ? battles : []) {
             const own = battle.team?.[0];
@@ -52,6 +74,11 @@ jobs:
             battleCount++;
             for (const card of own.cards) usage.set(card.name, (usage.get(card.name) || 0) + 1);
           }
+          const collectionBadge = (player.badges || []).find(b => b.name === "CollectionLevel");
+          const collectionLevel = Number(player.collectionLevel) > 0
+            ? Number(player.collectionLevel)
+            : Number(collectionBadge?.progress) || null;
+          player.collectionLevel = collectionLevel;
           // Supercell API levels are rarity-relative (e.g. a Legendary level 8 is game level 16).
           // Convert every card to the current unified in-game scale, where the cap is 16.
           player.cards = (player.cards || []).map(card => {
@@ -73,7 +100,7 @@ jobs:
           });
           fs.mkdirSync('_site/data', { recursive: true });
           fs.writeFileSync('_site/data/analysis.json', JSON.stringify({
-            tag, generatedAt: new Date().toISOString(), battleCount, player
+            tag, generatedAt: new Date().toISOString(), battleCount, battles: recentBattles, player
           }));
           console.log('Fetched ' + player.cards.length + ' cards; ' + battleCount + ' battles.');
           NODE
