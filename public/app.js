@@ -87,7 +87,7 @@ function render(){
   const owned=Math.max(0,Number(String(c.count??0).replace(/[^0-9]/g,""))||0);
   const required=needed===undefined?NaN:Number(needed);
   const upgradeable=!maxed&&Number.isFinite(required)&&owned>=required;
-  const levelLabel=maxed?'MAX':'<span class="level-number">'+level+'</span>'+(upgradeable?'<small class="upgrade-label">UPGRADEABLE</small>':'');
+  const levelLabel=maxed?'MAX':level;
   return '<button type="button" class="cardrow'+(maxed?' maxed':upgradeable?' upgradeable':'')+'" data-card-index="'+c._index+'" aria-label="View '+esc(c.name)+' card details"><span class="card-main">'+art(c)+'<span><b>'+esc(c.name)+'</b><small>'+(c.rarity||"Card")+'</small></span></span><span class="level"'+(upgradeable?' title="'+owned+' / '+required+' cards owned"':'')+'>'+levelLabel+'</span></button>';
  }).join("");
  const towerGroup=filtered.filter(isTowerTroop).sort((a,b)=>a.name.localeCompare(b.name));
