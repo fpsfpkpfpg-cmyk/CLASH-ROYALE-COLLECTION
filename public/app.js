@@ -83,9 +83,12 @@ function render(){
  const isTowerTroop=c=>String(c.type||"").toLowerCase().replace(/[^a-z]/g,"")==="towertroop";
  const renderRows=group=>group.map(c=>{
   const maxLevel=Number(c.maxLevel)||16,level=Number(c.level)||1,maxed=level>=maxLevel;
-  const rarity=String(c.rarity||"").toLowerCase(),needed=upgradeRequirements[rarity]?.cards?.[level+1];
-  const upgradeable=!maxed&&Number.isFinite(Number(needed))&&Number(c.count||0)>=Number(needed);
-  return '<button type="button" class="cardrow'+(maxed?' maxed':upgradeable?' upgradeable':'')+'" data-card-index="'+c._index+'" aria-label="View '+esc(c.name)+' card details"><span class="card-main">'+art(c)+'<span><b>'+esc(c.name)+'</b><small>'+(c.rarity||"Card")+'</small></span></span><span class="level">'+(maxed?'MAX':level+(upgradeable?'<small>UPGRADEABLE</small>':''))+'</span></button>';
+  const rarity=String(c.rarity||"").trim().toLowerCase(),needed=upgradeRequirements[rarity]?.cards?.[level+1];
+  const owned=Math.max(0,Number(String(c.count??0).replace(/[^0-9]/g,""))||0);
+  const required=needed===undefined?NaN:Number(needed);
+  const upgradeable=!maxed&&Number.isFinite(required)&&owned>=required;
+  const levelLabel=maxed?'MAX':'<span class="level-number">'+level+'</span>'+(upgradeable?'<small class="upgrade-label">UPGRADEABLE</small>':'');
+  return '<button type="button" class="cardrow'+(maxed?' maxed':upgradeable?' upgradeable':'')+'" data-card-index="'+c._index+'" aria-label="View '+esc(c.name)+' card details"><span class="card-main">'+art(c)+'<span><b>'+esc(c.name)+'</b><small>'+(c.rarity||"Card")+'</small></span></span><span class="level"'+(upgradeable?' title="'+owned+' / '+required+' cards owned"':'')+'>'+levelLabel+'</span></button>';
  }).join("");
  const towerGroup=filtered.filter(isTowerTroop).sort((a,b)=>a.name.localeCompare(b.name));
  const towerSection=towerGroup.length?'<section class="rarity-group rarity-tower"><div class="rarity-heading"><h3>Tower Troops</h3><span>'+towerGroup.length+' cards</span></div><div class="rarity-cards">'+renderRows(towerGroup)+'</div></section>':"";
