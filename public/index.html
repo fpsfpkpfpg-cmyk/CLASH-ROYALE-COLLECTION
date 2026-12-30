@@ -55,6 +55,10 @@
 .wallet-gems input{border-color:#78649e}
 .heroic-symbol{background:linear-gradient(135deg,#ffe9a1,#d9a64a);color:#61400c;border:1px solid #fff0b0}
 @media(max-width:560px){.collection-wallet{gap:9px}.wallet-resource{grid-template-columns:1fr;grid-template-rows:auto auto auto auto;gap:4px;padding:12px;min-height:0}.wallet-art{grid-row:auto;width:44px;height:44px;font-size:26px;margin-bottom:4px}.wallet-label{font-size:16px}.wallet-resource input{grid-column:1;font-size:15px;margin-top:5px}}
+
+/* Rarity-based upgrade planner */
+.upgrade-head,.upgrade-row{display:grid;grid-template-columns:1.05fr 2fr 1fr 1.15fr;align-items:center;gap:16px}.upgrade-head{padding:0 14px 9px;color:#91aac4;font-size:9px;letter-spacing:1px}.upgrade-row{padding:13px 14px;border:1px solid #3e6081;background:linear-gradient(145deg,#112a48,#0d2038);border-radius:10px;margin-bottom:8px}.upgrade-rarity{font-family:'Lilita One';font-size:14px;color:#fff4dd}.upgrade-progress{display:flex;align-items:center;gap:10px;min-width:0}.upgrade-percent{width:48px;flex-shrink:0;color:#ffdc7e;font-size:12px;font-weight:1000;text-align:right;font-variant-numeric:tabular-nums}.upgrade-track{height:10px;flex:1;min-width:45px;border-radius:20px;overflow:hidden;background:#07172a;border:1px solid #365675;box-shadow:inset 0 2px 4px #0008}.upgrade-fill{height:100%;width:0;border-radius:20px;background:linear-gradient(90deg,#49b98d,#8af0bd);box-shadow:0 0 10px #73e0b066;transition:width .5s ease}.upgrade-value{font-size:12px;font-weight:1000;color:#fff1cc;font-variant-numeric:tabular-nums;white-space:nowrap}.upgrade-value small{display:block;color:#9eb5cf;font-size:9px;font-weight:700;margin-top:2px}.upgrade-note{font-size:10px;margin:12px 0 0}.upgrade-empty{padding:18px;text-align:center;color:#a9bdd5;border:1px dashed #587596;border-radius:10px;font-size:12px}
+@media(max-width:700px){.upgrade-head,.upgrade-row{grid-template-columns:.8fr 1.5fr .9fr;gap:8px;padding-left:9px;padding-right:9px}.upgrade-head span:last-child{display:none}.upgrade-row .upgrade-missing{grid-column:2/4;margin-top:-3px}.upgrade-head span:nth-child(4){display:none}.upgrade-rarity{font-size:12px}.upgrade-value{font-size:11px}.upgrade-percent{width:42px;font-size:11px}}
 </style>
 </head>
 <body>
@@ -104,6 +108,11 @@
     <label class="wallet-resource wallet-gems"><span class="wallet-art">💎</span><span class="wallet-label">GEMS</span><span class="wallet-hint">Available gems</span><input type="text" inputmode="numeric" id="gems" placeholder="e.g. 850" inputmode="numeric"></label>
   </div>
 </section>
+
+<section class="panel collection-panel"><div class="sectionhead"><div><div class="section-kicker"><span>✦</span> YOUR ARMY</div><h2>Card Collection</h2><p class="section-desc">Browse your cards and their levels.</p></div><label class="filter-wrap">⌕ <input id="filter" class="filter" placeholder="Search cards…" aria-label="Search cards"></label></div>
+<div id="collection" class="collection"><div class="empty">No collection loaded.</div></div></section>
+
+<section class="panel upgrade-panel"><div class="sectionhead"><div><div class="section-kicker"><span>⬆</span> UPGRADE PLANNER</div><h2>Upgrade Progress</h2><p class="section-desc">Next upgrade progress across your collection, grouped by rarity.</p></div><span class="pill">LEVEL 16 GOAL</span></div><div class="upgrade-head"><span>RARITY</span><span>PROGRESS</span><span>GOLD COST</span><span>MISSING CARDS</span></div><div id="upgradeProgress" class="upgrade-list"><div class="empty">Sync your account to calculate upgrade progress.</div></div><p class="muted upgrade-note">Progress is calculated from the cards currently available toward each card's next upgrade. Gold cost includes the next upgrade for every card that is not maxed.</p></section>
 <section class="panel resources-panel"><div class="sectionhead"><div><div class="section-kicker"><span>✦</span> MAGIC ITEMS</div><h2>Magic item inventory</h2><p class="section-desc">Track your Wild Cards, Boost Potions, and special resources.</p></div><span class="pill pill-elixir"><span class="elixir-gem"></span> F2P INVENTORY</span></div>
 <p class="muted resource-note">These private balances are not provided by the public API. Your values are stored only in your browser.</p>
 <div class="resources" id="resources">
@@ -119,7 +128,5 @@
 <label><span class="resource-symbol legendary-symbol">⭐</span>Star Points<input type="text" inputmode="numeric" id="stars" placeholder="0"></label>
 </div><div class="resource-actions"></div>
 </section>
-<section class="panel collection-panel"><div class="sectionhead"><div><div class="section-kicker"><span>✦</span> YOUR ARMY</div><h2>Card Collection</h2><p class="section-desc">Browse your cards and their levels.</p></div><label class="filter-wrap">⌕ <input id="filter" class="filter" placeholder="Search cards…" aria-label="Search cards"></label></div>
-<div id="collection" class="collection"><div class="empty">No collection loaded.</div></div></section>
 <footer><div class="footer-mark">♛</div><b>CLASH COMMAND</b><span>An independent project, not affiliated with Supercell.</span><span>Built to help you progress without spending.</span></footer>
-</main><script src="./app.js?v=20261230-english-3"></script></body></html>
+</main><script src="./app.js?v=20261230-upgrade-planner-1"></script></body></html>
