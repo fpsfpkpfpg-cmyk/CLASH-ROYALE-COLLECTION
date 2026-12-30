@@ -2,7 +2,7 @@ let cards=[];let player=null;let recentBattles=[];let battleFilter="all";const $
 const fields=["gold","common","rare","epic","legendary","champion","books","shards"];
 function resources(){return Object.fromEntries(fields.filter(k=>$(k)).map(k=>[k,Number($(k).value)||0]));}
 function loadResources(){try{const r=JSON.parse(localStorage.getItem("cc_resources")||"{}");fields.forEach(k=>{if($(k))$(k).value=r[k]??"";});}catch{}}
-$("saveResources").onclick=()=>{localStorage.setItem("cc_resources",JSON.stringify(resources()));$("saved").textContent="✦ Trésor enregistré sur cet appareil.";updateSeasonTokens()};
+$("saveResources").onclick=()=>{localStorage.setItem("cc_resources",JSON.stringify(resources()));$("saved").textContent="✦ Trésor enregistré sur cet appareil."};
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function art(c,cls="card-art"){const src=c.iconUrls?.medium||c.iconUrls?.evolutionMedium||"";return src?'<img class="'+cls+'" src="'+esc(src)+'" alt="" loading="lazy" onerror="this.style.display=\'none\'">':'<span class="card-art-placeholder">♛</span>';}
 function rankedName(p){
