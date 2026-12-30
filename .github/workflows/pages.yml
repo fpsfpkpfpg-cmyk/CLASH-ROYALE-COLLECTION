@@ -1,5 +1,7 @@
 name: CLASH COMMAND — sync and publish
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
   schedule:
     - cron: "17 */6 * * *"
@@ -85,9 +87,12 @@ jobs:
             const used = usage.get(card.name) || 0;
             const apiMaxLevel = Number(card.maxLevel);
             const apiLevel = Number(card.level);
-            const level = Number.isFinite(apiLevel) && Number.isFinite(apiMaxLevel)
-              ? Math.min(16, apiLevel + Math.max(0, 16 - apiMaxLevel))
-              : apiLevel;
+            const displayLevel = Number(card.displayLevel);
+            const level = Number.isFinite(displayLevel) && displayLevel > 0
+              ? displayLevel
+              : Number.isFinite(apiLevel) && Number.isFinite(apiMaxLevel)
+                ? Math.min(16, apiLevel + Math.max(0, 16 - apiMaxLevel))
+                : apiLevel;
             return {
               ...card,
               apiLevel,
