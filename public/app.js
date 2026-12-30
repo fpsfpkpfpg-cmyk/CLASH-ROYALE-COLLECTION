@@ -4,7 +4,7 @@ function numericValue(value){const digits=String(value??"").replace(/[^0-9]/g,""
 function formatValue(value){return numericValue(value).toLocaleString("fr-FR").replace(/\u202f/g," ");}
 function resources(){return Object.fromEntries(fields.filter(k=>$(k)).map(k=>[k,numericValue($(k).value)]));}
 function loadResources(){try{const r=JSON.parse(localStorage.getItem("cc_resources")||"{}");if(r.potionBoost===undefined&&r.books!==undefined)r.potionBoost=r.books;fields.forEach(k=>{if($(k))$(k).value=r[k]===undefined?"":formatValue(r[k]);});}catch{}}
-function saveResources(){try{localStorage.setItem("cc_resources",JSON.stringify(resources()));$("saved").textContent="✦ Inventaire sauvegardé automatiquement sur cet appareil.";}catch(e){$("saved").textContent="Sauvegarde impossible : stockage du navigateur indisponible.";}}
+function saveResources(){try{localStorage.setItem("cc_resources",JSON.stringify(resources()));}catch(e){}}
 fields.forEach(k=>{if($(k)){ $(k).addEventListener("input",saveResources); $(k).addEventListener("change",saveResources); }});
 // Sauvegarde automatique : aucun bouton nécessaire.
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
