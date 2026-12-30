@@ -10,6 +10,22 @@
 .gold-symbol{width:26px;height:26px;vertical-align:middle;}
 .resources label:first-child{background:linear-gradient(145deg,#294b75,#142b4b);border-color:#d6a53f;box-shadow:inset 0 1px #fff3a0,0 3px 0 #07162a;}
 .resources label:first-child input{border-color:#c99534;background:#091b32;}
+
+.profile-summary{margin:18px 0 16px;padding:22px 26px;background:linear-gradient(145deg,#2c65ad,#17417b 60%,#12345f);border:2px solid #477fbd;border-radius:20px;box-shadow:0 8px 0 #092447,0 16px 30px #0005;color:#fff;overflow:hidden}
+.profile-identity{display:flex;align-items:center;gap:18px;padding-bottom:18px;border-bottom:1px solid #ffffff30}
+.profile-avatar{width:62px;height:62px;border-radius:16px;display:grid;place-items:center;background:linear-gradient(145deg,#ffe28a,#c57b23);border:3px solid #fff0b0;box-shadow:0 4px 0 #704315;font-size:36px;color:#23436d;flex-shrink:0}
+.profile-tag{font-size:12px;color:#b9d5ff;font-weight:900;letter-spacing:1px}
+.profile-name-wrap h2{font-family:'Lilita One';font-size:34px;line-height:1;margin:4px 0;color:#fff;text-shadow:0 3px 0 #142e51}
+.profile-clan{font-size:13px;color:#c5d9f3}
+.rank-badge{margin-left:auto;display:flex;flex-direction:column;align-items:center;gap:3px;color:#ffe08b;text-shadow:0 2px #57360f}.rank-badge span{font-size:48px;line-height:1}.rank-badge b{font:18px 'Lilita One'}
+.profile-metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;padding-top:16px}
+.profile-metric{display:flex;align-items:center;gap:8px;background:#102d56a8;border:1px solid #8bb9e355;border-radius:10px;padding:10px 13px}.profile-metric>span{font-size:25px}.profile-metric b{font:24px 'Lilita One';color:#fff}.profile-metric small{margin-left:auto;color:#c5d9f3;font-size:9px;letter-spacing:1px}
+.battle-panel{background:linear-gradient(145deg,#162d54,#0d2041);border:1px solid #456b9c}
+.battle-tabs{display:flex;gap:4px;padding:4px;background:#091a35;border-radius:9px}.battle-tab{border:0;background:transparent;color:#aabed8;padding:8px 13px;border-radius:7px;font:800 11px 'Nunito';cursor:pointer}.battle-tab.active{background:linear-gradient(#56b4ff,#2182d7);color:white;box-shadow:0 3px 0 #0b4b83}
+.battle-rate{display:flex;align-items:center;gap:9px;margin:6px 0 12px;color:#fff}.battle-rate strong{font:30px 'Lilita One';color:#fff}.battle-rate>span{font-size:14px}.battle-record{margin-left:auto;font:16px 'Lilita One';display:flex;gap:10px}.record-win{color:#7df36c}.record-loss{color:#ff8585}.record-draw{color:#b9c9dd}
+.battle-strip{display:flex;align-items:end;gap:4px;height:56px;padding:0 1px;border-bottom:3px solid #7da3d2;overflow:hidden}.battle-bar{flex:1;min-width:8px;height:20px;border-radius:4px 4px 0 0;background:#ff565c;position:relative;box-shadow:inset 0 -4px #0002}.battle-bar.win{height:42px;background:#58d45e}.battle-bar.loss{height:20px;background:#ff565c}.battle-bar.draw{height:29px;background:#8ca5c3}.battle-bar.unknown{height:14px;background:#65748b}.battle-bar:before{content:'';position:absolute;inset:0 0 auto;height:5px;background:#ffffff35;border-radius:4px 4px 0 0}.battle-bar:hover{filter:brightness(1.2)}
+.battle-ends{display:flex;justify-content:space-between;color:#a9bdd5;font-size:10px;margin-top:5px}
+@media(max-width:700px){.profile-summary{padding:16px}.profile-name-wrap h2{font-size:27px}.profile-metrics{grid-template-columns:1fr;gap:7px}.profile-metric small{margin-left:auto}.profile-identity{gap:12px}.rank-badge span{font-size:36px}.rank-badge b{font-size:13px}.battle-panel .sectionhead{align-items:flex-start}.battle-tabs{width:100%}.battle-tab{flex:1;padding:8px 5px}}
 </style>
 </head>
 <body>
@@ -35,13 +51,18 @@
   <div class="player-controls"><label class="tag-wrap"><span>TAG JOUEUR</span><input id="tag" value="8PUYC8QYG" placeholder="#TAG" aria-label="Tag joueur"></label><button id="load" class="gold-button"><span>↻</span> Actualiser</button></div>
   <small id="sync" class="sync-line">En attente de synchronisation</small>
 </section>
+<section class="profile-summary" id="profileSummary">
+ <div class="profile-identity"><div class="profile-avatar" id="profileAvatar">♛</div><div class="profile-name-wrap"><div class="profile-tag" id="profileTag">#8PUYC8QYG</div><h2 id="profileName">Ton profil Clash Royale</h2><div class="profile-clan" id="profileClan">Joueur Clash Royale</div></div><div class="rank-badge" id="rankBadge"><span>♛</span><b>CLASH ROYALE</b></div></div>
+ <div class="profile-metrics"><div class="profile-metric"><span>🏆</span><b id="profileTrophies">—</b><small>TROPHÉES</small></div><div class="profile-metric"><span>⚔️</span><b id="profileRank">—</b><small>CLASSÉ</small></div><div class="profile-metric"><span>🎟️</span><b id="profileSeasonTokens">—</b><small>JETONS DE SAISON</small></div></div>
+</section>
 <div id="notice" class="notice"><span class="notice-icon">✦</span><span>Préparation de ton campement…</span></div>
 <section class="stats" id="stats">
   <article class="stat-card stat-blue"><div class="stat-icon">▣</div><small>CARTES RÉCUPÉRÉES</small><strong id="count">—</strong><span class="stat-foot">Dans ta collection</span></article>
   <article class="stat-card stat-purple"><div class="stat-icon">⬆</div><small>NIVEAU MOYEN</small><strong id="avg">—</strong><span class="stat-foot">Puissance globale</span></article>
-  <article class="stat-card stat-gold"><div class="stat-icon">♛</div><small>KING LEVEL</small><strong id="king">—</strong><span class="stat-foot">Niveau du roi</span></article>
-  <article class="stat-card stat-trophy"><div class="stat-icon">🏆</div><small>TROPHÉES</small><strong id="trophies">—</strong><span class="stat-foot">Ta progression</span></article>
+  <article class="stat-card stat-gold"><div class="stat-icon">♛</div><small>NIVEAU DE COLLECTION</small><strong id="collectionLevel">—</strong><span class="stat-foot">Progression de ta collection</span></article>
+  <article class="stat-card stat-trophy"><div class="stat-icon">🏆</div><small>VICTOIRES</small><strong id="wins">—</strong><span class="stat-foot">Victoires totales</span></article>
 </section>
+<section class="panel battle-panel"><div class="sectionhead"><div><div class="section-kicker"><span>⚔</span> TON HISTORIQUE</div><h2>30 derniers combats</h2><p class="section-desc" id="battleSummary">Résultats de tes combats récents.</p></div><div class="battle-tabs"><button class="battle-tab active" data-filter="all">Tous les combats</button><button class="battle-tab" data-filter="ranked">Classés</button></div></div><div class="battle-rate"><strong id="winRate">—</strong><span>taux de victoire</span><div class="battle-record" id="battleRecord"></div></div><div class="battle-strip" id="battleStrip"><div class="empty">Synchronisation des combats…</div></div><div class="battle-ends"><span>Plus ancien</span><span>Plus récent</span></div></section>
 <section class="panel recommendation-panel">
   <div class="sectionhead"><div><div class="section-kicker"><span>✦</span> LE CONSEIL DU ROI</div><h2>Améliorations recommandées</h2><p class="section-desc">Les cartes qui méritent tes prochaines ressources.</p></div><span class="pill"><span class="pill-dot"></span> ANALYSE DE COLLECTION</span></div>
   <div id="recommendations" class="recommendations"><div class="empty">Synchronise ton compte pour calculer tes priorités d'amélioration.</div></div>
