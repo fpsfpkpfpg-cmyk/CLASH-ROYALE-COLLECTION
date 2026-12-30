@@ -22,7 +22,7 @@ function renderBattles(){
  const list=recentBattles.filter(b=>battleFilter==="all"||b.ranked);
  const wins=list.filter(b=>b.result==="win").length,losses=list.filter(b=>b.result==="loss").length,draws=list.filter(b=>b.result==="draw").length;
  const decided=wins+losses;
- $("winRate").textContent=decided?Math.round(wins/decided*100)+"%":"—";
+ $("winRate").textContent=decided?(wins/decided*100).toFixed(1).replace(".",",")+"%":"—";
  $("battleRecord").innerHTML='<span class="record-win">'+wins+'V</span><span class="record-loss">'+losses+'D</span><span class="record-draw">'+draws+'N</span>';
  $("battleSummary").textContent=list.length+" combat"+(list.length>1?"s":"")+" affiché"+(list.length>1?"s":"")+(battleFilter==="ranked"?" en classé":" · "+recentBattles.filter(b=>b.ranked).length+" classés");
  $("battleStrip").innerHTML=list.length?list.slice().reverse().map((b,i)=>{
