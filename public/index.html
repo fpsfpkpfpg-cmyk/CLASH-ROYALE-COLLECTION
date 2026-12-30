@@ -26,6 +26,21 @@
 .battle-strip{display:flex;align-items:end;gap:4px;height:56px;padding:0 1px;border-bottom:3px solid #7da3d2;overflow:hidden}.battle-bar{flex:1;min-width:8px;height:20px;border-radius:4px 4px 0 0;background:#ff565c;position:relative;box-shadow:inset 0 -4px #0002}.battle-bar.win{height:42px;background:#58d45e}.battle-bar.loss{height:20px;background:#ff565c}.battle-bar.draw{height:29px;background:#8ca5c3}.battle-bar.unknown{height:14px;background:#65748b}.battle-bar:before{content:'';position:absolute;inset:0 0 auto;height:5px;background:#ffffff35;border-radius:4px 4px 0 0}.battle-bar:hover{filter:brightness(1.2)}
 .battle-ends{display:flex;justify-content:space-between;color:#a9bdd5;font-size:10px;margin-top:5px}
 @media(max-width:700px){.profile-summary{padding:16px}.profile-name-wrap h2{font-size:27px}.profile-metrics{grid-template-columns:1fr;gap:7px}.profile-metric small{margin-left:auto}.profile-identity{gap:12px}.rank-badge span{font-size:36px}.rank-badge b{font-size:13px}.battle-panel .sectionhead{align-items:flex-start}.battle-tabs{width:100%}.battle-tab{flex:1;padding:8px 5px}}
+
+/* Ressources principales : or et gemmes */
+.treasure-highlight{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0 22px}
+.treasure-resource{position:relative;display:grid;grid-template-columns:58px 1fr;grid-template-rows:auto auto 1fr;align-items:center;column-gap:13px;min-height:132px;padding:17px 19px;border-radius:14px;overflow:hidden;color:#fff7df;border:1px solid #d5a94c;background:linear-gradient(135deg,#59421f,#263b58 85%);box-shadow:0 6px 0 #111e31,0 12px 24px #0004}
+.treasure-resource:after{content:'';position:absolute;width:130px;height:130px;right:-42px;top:-50px;border-radius:50%;background:#fff2b51a;pointer-events:none}
+.treasure-gems{border-color:#9b78d5;background:linear-gradient(135deg,#3b2b65,#18385d 85%)}
+.treasure-art{grid-row:1/4;display:grid;place-items:center;width:56px;height:56px;border-radius:15px;background:#ffe5a333;border:1px solid #ffe4a077;font-size:34px;filter:drop-shadow(0 4px 5px #0005)}
+.treasure-gems .treasure-art{background:#d7b7ff22;border-color:#d6b7ff77}
+.treasure-label{font:400 18px 'Lilita One',sans-serif;letter-spacing:1.2px;color:#ffe08a}
+.treasure-gems .treasure-label{color:#d8b8ff}
+.treasure-hint{font-size:10px;color:#c3d1e2;margin-top:1px}
+.treasure-resource input{grid-column:2;width:100%;margin-top:8px;height:39px;font-size:17px;font-weight:900;letter-spacing:.4px;background:#08182c;border-color:#8c754b}
+.treasure-gems input{border-color:#78649e}
+.resources-subtitle{font:400 16px 'Lilita One',sans-serif;color:#dce9f7;letter-spacing:.5px;margin:5px 0 0}
+@media(max-width:560px){.treasure-highlight{gap:9px}.treasure-resource{grid-template-columns:1fr;grid-template-rows:auto auto auto auto;gap:4px;padding:12px;min-height:0}.treasure-art{grid-row:auto;width:42px;height:42px;font-size:25px;margin-bottom:4px}.treasure-label{font-size:15px}.treasure-hint{font-size:9px}.treasure-resource input{grid-column:1;font-size:15px;margin-top:5px}}
 </style>
 </head>
 <body>
@@ -68,8 +83,12 @@
 </section>
 <section class="panel resources-panel"><div class="sectionhead"><div><div class="section-kicker"><span>✦</span> TON TRÉSOR</div><h2>Réserve de ressources</h2><p class="section-desc">Garde un œil sur tes stocks et évite les dépenses inutiles.</p></div><span class="pill pill-elixir"><span class="elixir-gem"></span> INVENTAIRE F2P</span></div>
 <p class="muted resource-note">Les stocks privés ne sont pas fournis par l'API publique. Tes valeurs sont enregistrées uniquement dans ton navigateur.</p>
+<div class="treasure-highlight">
+<label class="treasure-resource treasure-gold"><span class="treasure-art">🪙</span><span class="treasure-label">OR</span><span class="treasure-hint">Ta réserve d'or</span><input type="number" min="0" id="gold" placeholder="Ex. 125 000" inputmode="numeric"></label>
+<label class="treasure-resource treasure-gems"><span class="treasure-art">💎</span><span class="treasure-label">GEMMES</span><span class="treasure-hint">Tes gemmes disponibles</span><input type="number" min="0" id="gems" placeholder="Ex. 850" inputmode="numeric"></label>
+</div>
+<h3 class="resources-subtitle">Autres ressources</h3>
 <div class="resources" id="resources">
-<label><span class="resource-symbol gold-symbol">✦</span>Or<input type="number" min="0" id="gold" placeholder="Ex. 25 000"></label>
 <label><span class="resource-symbol common-symbol">✦</span>Jokers communs<input type="number" min="0" id="common" placeholder="0"></label>
 <label><span class="resource-symbol rare-symbol">✦</span>Jokers rares<input type="number" min="0" id="rare" placeholder="0"></label>
 <label><span class="resource-symbol epic-symbol">✦</span>Jokers épiques<input type="number" min="0" id="epic" placeholder="0"></label>
