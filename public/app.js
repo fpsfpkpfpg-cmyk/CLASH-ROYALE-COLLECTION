@@ -48,35 +48,34 @@ const upgradeRequirements={
 const upgradeGold={2:5,3:20,4:50,5:150,6:400,7:1000,8:2000,9:4000,10:8000,11:15000,12:25000,13:40000,14:60000,15:90000,16:120000};
 function renderUpgradeProgress(){
  const root=$("upgradeProgress");if(!root)return;
- const rarities=[["common","Common"],["rare","Rare"],["epic","Epic"],["legendary","Legendary"],["champion","Champion"]];
- const rows=rarities.map(([key,label])=>{
+ const rarities=[["common","Common",30],["rare","Rare",31],["epic","Epic",33],["legendary","Legendary",22],["champion","Champion",9]];
+ const rows=rarities.map(([key,label,cardTotal])=>{
   const group=cards.filter(c=>String(c.rarity||"").toLowerCase()===key);
   if(!group.length)return "";
-  let requiredTotal=0,ownedTotal=0,missingTotal=0,goldTotal=0,upgradable=0;
+  const rules=upgradeRequirements[key];
+  const perCardMax=Object.values(rules.cards).reduce((sum,n)=>sum+Number(n||0),0);
+  const maxTotal=perCardMax*cardTotal;
+  let missingTotal=0,goldTotal=0,upgradable=0;
   group.forEach(card=>{
-   const rules=upgradeRequirements[key];
    const level=Math.max(rules.start,Number(card.level)||rules.start);
-   const max=16;
-   if(level>=max)return;
+   if(level>=16)return;
    let remainingRequired=0,remainingGold=0;
-   for(let target=level+1;target<=max;target++){
+   for(let target=level+1;target<=16;target++){
     remainingRequired+=Number(rules.cards[target])||0;
     remainingGold+=Number(upgradeGold[target])||0;
    }
    const owned=Math.max(0,Number(card.count)||0);
-   requiredTotal+=remainingRequired;
-   ownedTotal+=Math.min(owned,remainingRequired);
    missingTotal+=Math.max(0,remainingRequired-owned);
    goldTotal+=remainingGold;
    if(owned>=(Number(rules.cards[level+1])||Infinity))upgradable++;
   });
-  const percent=requiredTotal?Math.min(100,ownedTotal/requiredTotal*100):100;
+  const collected=Math.max(0,maxTotal-missingTotal);
+  const percent=maxTotal?Math.min(100,collected/maxTotal*100):100;
   const shown=percent.toFixed(2).replace(/\\.?0+$/,"");
-  return '<div class="upgrade-row"><div class="upgrade-rarity">'+label+'</div><div class="upgrade-progress"><span class="upgrade-percent">'+shown+'%</span><div class="upgrade-track" role="progressbar" aria-valuenow="'+shown+'" aria-valuemin="0" aria-valuemax="100" aria-label="'+label+' progress to max level"><div class="upgrade-fill" style="width:'+percent.toFixed(2)+'%"></div></div></div><div class="upgrade-value">'+goldTotal.toLocaleString("en-US")+'<small>Gold to max</small></div><div class="upgrade-value upgrade-missing">'+missingTotal.toLocaleString("en-US")+'<small>Cards missing · '+upgradable+' ready to upgrade</small></div></div>';
+  return '<div class="upgrade-row"><div class="upgrade-rarity">'+label+'</div><div class="upgrade-progress"><span class="upgrade-percent">'+shown+'%</span><div class="upgrade-track" role="progressbar" aria-valuenow="'+shown+'" aria-valuemin="0" aria-valuemax="100" aria-label="'+label+' progress to max level"><div class="upgrade-fill" style="width:'+percent.toFixed(2)+'%"></div></div></div><div class="upgrade-value">'+goldTotal.toLocaleString("en-US")+'<small>Gold to max</small></div><div class="upgrade-value upgrade-missing">'+missingTotal.toLocaleString("en-US")+'<small>Needed · '+collected.toLocaleString("en-US")+' collected / '+maxTotal.toLocaleString("en-US")+' max · '+upgradable+' upgradeable</small></div></div>';
  }).join("");
  root.innerHTML=rows||'<div class="upgrade-empty">No cards found in your collection yet.</div>';
 }
-
 function render(){const q=$("filter").value.toLowerCase();const list=cards.map((c,index)=>({...c,_index:index})).filter(c=>c.name.toLowerCase().includes(q)).sort((a,b)=>a.name.localeCompare(b.name));$("collection").innerHTML=list.map(c=>'<button type="button" class="cardrow" data-card-index="'+c._index+'" aria-label="View '+esc(c.name)+' card details"><span class="card-main">'+art(c)+'<span><b>'+esc(c.name)+'</b><small>'+(c.rarity||"Card")+' · '+(c.count||0)+' cards · '+(c.usageRate||0)+' % of battles</small></span></span><span class="level">Lvl. '+(c.level||"—")+' / 16</span></button>').join("")||'<div class="empty">No results.</div>';}
 function openCardDetails(index){const card=cards[index];if(!card)return;const rarity=String(card.rarity||"").toLowerCase();const rules=upgradeRequirements[rarity];const level=Math.max(rules?.start||1,Number(card.level)||rules?.start||1);const owned=Math.max(0,Number(card.count)||0);const needed=level>=16?null:Number(rules?.cards?.[level+1]);$("cardModalArt").innerHTML=art(card,"card-modal-art");$("cardModalName").textContent=card.name;$("cardModalRarity").textContent=(card.rarity||"Card")+" · Level "+level+" / 16";$("cardModalCount").textContent=owned.toLocaleString("en-US")+" / "+(needed===null?"MAX":Number.isFinite(needed)?needed.toLocaleString("en-US"):"—");const ready=needed!==null&&Number.isFinite(needed)&&owned>=needed;$("cardModalStatus").textContent=level>=16?"MAX LEVEL":ready?"UPGRADEABLE":needed===null?"Requirement unavailable":"Not upgradeable yet";$("cardModalStatus").className="card-modal-status"+(ready?" ready":"");$("cardModalHint").textContent=level>=16?"This card is already at the maximum level.":needed===null?"The next-level requirement is not configured.":ready?"You have enough cards for the next upgrade.":(needed-owned).toLocaleString("en-US")+" more cards needed for the next upgrade.";$("cardModal").hidden=false;document.body.classList.add("modal-open");$("cardModalClose").focus();}
 function closeCardDetails(){$("cardModal").hidden=true;document.body.classList.remove("modal-open");}
