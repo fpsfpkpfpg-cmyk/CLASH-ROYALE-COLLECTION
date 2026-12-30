@@ -28,7 +28,11 @@ app.get("/api/player/:tag/analysis",async(req,res)=>{
    const own=battle.team?.[0];if(!own?.cards)continue;total++;
    for(const c of own.cards){const key=c.name;const old=usage.get(key)||{name:key,battles:0};old.battles++;usage.set(key,old);}
   }
-  const cards=(player.cards||[]).map(c=>({...c,usageBattles:usage.get(c.name)?.battles||0,usageRate:total?Math.round((usage.get(c.name)?.battles||0)/total*100):0}));
+  const cards=(player.cards||[]).map(c=>{
+   const apiMaxLevel=Number(c.maxLevel),apiLevel=Number(c.level);
+   const level=Number.isFinite(apiLevel)&&Number.isFinite(apiMaxLevel)?Math.min(16,apiLevel+Math.max(0,16-apiMaxLevel)):apiLevel;
+   return {...c,apiLevel,apiMaxLevel,level,maxLevel:16,usageBattles:usage.get(c.name)?.battles||0,usageRate:total?Math.round((usage.get(c.name)?.battles||0)/total*100):0};
+  });
   res.json({player:{...player,cards},battleCount:total,battlelogAvailable:Array.isArray(battles)});
  }catch(e){res.status(e.status||500).json({error:e.message});}
 });
