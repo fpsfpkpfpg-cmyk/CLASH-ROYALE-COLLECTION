@@ -95,6 +95,19 @@ body.modal-open{overflow:hidden}
 .cardrow.upgradeable b{color:#d9ffe8!important}.cardrow.upgradeable small{color:#9fe2b9!important}
 .cardrow.upgradeable .level{color:#d9ffe8;background:#17643f;border-color:#65d99a;display:flex;flex-direction:column;align-items:center;gap:3px}
 .cardrow .level small{font-size:7px;line-height:1;font-weight:1000;letter-spacing:.35px;color:#a8f4c7;margin:0}
+
+/* Card collection grouped by rarity */
+.rarity-group{grid-column:1/-1;min-width:0;margin-top:8px}
+.rarity-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 3px 9px;border-bottom:1px solid #365574;margin-bottom:9px}
+.rarity-heading h3{margin:0;font-family:'Lilita One';font-size:17px;letter-spacing:.35px;color:#f2d18a}
+.rarity-heading span{font-size:10px;font-weight:800;color:#9db4cc;background:#142b45;border:1px solid #365574;border-radius:20px;padding:4px 9px}
+.rarity-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.rarity-rare .rarity-heading h3{color:#8fc5ff}
+.rarity-epic .rarity-heading h3{color:#d5a0ff}
+.rarity-legendary .rarity-heading h3{color:#ffb36b}
+.rarity-champion .rarity-heading h3{color:#f2d18a}
+@media(max-width:800px){.rarity-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.rarity-cards{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -177,4 +190,4 @@ body.modal-open{overflow:hidden}
  </div>
 </div>
 <footer><div class="footer-mark">♛</div><b>CLASH COMMAND</b><span>An independent project, not affiliated with Supercell.</span><span>Built to help you progress without spending.</span></footer>
-</main><script src="./app.js?v=20261230-upgradeable-cards-3"></script></body></html>
+</main><script src="./app.js?v=20261230-rarity-groups-1"></script></body></html>
