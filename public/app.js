@@ -54,21 +54,25 @@ function renderUpgradeProgress(){
   if(!group.length)return "";
   let requiredTotal=0,ownedTotal=0,missingTotal=0,goldTotal=0,upgradable=0;
   group.forEach(card=>{
-   const level=Number(card.level||upgradeRequirements[key].start);
-   const max=Number(card.maxLevel||16);
+   const rules=upgradeRequirements[key];
+   const level=Math.max(rules.start,Number(card.level)||rules.start);
+   const max=16;
    if(level>=max)return;
-   const target=level+1,required=upgradeRequirements[key].cards[target];
-   if(!required)return;
+   let remainingRequired=0,remainingGold=0;
+   for(let target=level+1;target<=max;target++){
+    remainingRequired+=Number(rules.cards[target])||0;
+    remainingGold+=Number(upgradeGold[target])||0;
+   }
    const owned=Math.max(0,Number(card.count)||0);
-   requiredTotal+=required;
-   ownedTotal+=Math.min(owned,required);
-   missingTotal+=Math.max(0,required-owned);
-   goldTotal+=upgradeGold[target]||0;
-   upgradable++;
+   requiredTotal+=remainingRequired;
+   ownedTotal+=Math.min(owned,remainingRequired);
+   missingTotal+=Math.max(0,remainingRequired-owned);
+   goldTotal+=remainingGold;
+   if(owned>=(Number(rules.cards[level+1])||Infinity))upgradable++;
   });
   const percent=requiredTotal?Math.min(100,ownedTotal/requiredTotal*100):100;
-  const shown=percent.toFixed(1).replace(/\.0$/,"");
-  return '<div class="upgrade-row"><div class="upgrade-rarity">'+label+'</div><div class="upgrade-progress"><span class="upgrade-percent">'+shown+'%</span><div class="upgrade-track" role="progressbar" aria-valuenow="'+shown+'" aria-valuemin="0" aria-valuemax="100" aria-label="'+label+' upgrade progress"><div class="upgrade-fill" style="width:'+percent.toFixed(2)+'%"></div></div></div><div class="upgrade-value">'+goldTotal.toLocaleString("en-US")+'<small>Gold</small></div><div class="upgrade-value upgrade-missing">'+missingTotal.toLocaleString("en-US")+'<small>Cards missing · '+upgradable+' upgrades</small></div></div>';
+  const shown=percent.toFixed(2).replace(/\\.?0+$/,"");
+  return '<div class="upgrade-row"><div class="upgrade-rarity">'+label+'</div><div class="upgrade-progress"><span class="upgrade-percent">'+shown+'%</span><div class="upgrade-track" role="progressbar" aria-valuenow="'+shown+'" aria-valuemin="0" aria-valuemax="100" aria-label="'+label+' progress to max level"><div class="upgrade-fill" style="width:'+percent.toFixed(2)+'%"></div></div></div><div class="upgrade-value">'+goldTotal.toLocaleString("en-US")+'<small>Gold to max</small></div><div class="upgrade-value upgrade-missing">'+missingTotal.toLocaleString("en-US")+'<small>Cards missing · '+upgradable+' ready to upgrade</small></div></div>';
  }).join("");
  root.innerHTML=rows||'<div class="upgrade-empty">No cards found in your collection yet.</div>';
 }
