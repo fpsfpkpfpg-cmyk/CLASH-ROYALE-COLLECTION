@@ -1,11 +1,58 @@
 <!doctype html>
-<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101827"><title>CLASH COMMAND — F2P Collection Coach</title><link rel="stylesheet" href="./styles.css"></head>
-<body><header><div class="brand"><div class="mark">⚔</div><div><b>CLASH COMMAND</b><small>COLLECTION INTELLIGENCE · 100% FREE TO PLAY</small></div></div><div class="status" id="status">● Vérification API…</div></header>
-<main><section class="hero"><div><p class="eyebrow">TON COACH DE PROGRESSION</p><h1>Chaque ressource<br><span>doit compter.</span></h1><p class="muted">Analyse ta collection réelle et découvre quelles cartes améliorer, lesquelles garder et où économiser.</p></div><div class="playerbox"><label for="tag">TAG JOUEUR</label><div class="search"><input id="tag" value="8PUYC8QYG" placeholder="#TAG"><button id="load">Analyser ma collection</button></div><small id="sync">En attente de synchronisation</small></div></section>
-<div id="notice" class="notice">Configure ta clé API Supercell pour activer la synchronisation du compte.</div>
-<section class="stats" id="stats"><article><small>Cartes récupérées</small><strong id="count">—</strong></article><article><small>Niveau moyen</small><strong id="avg">—</strong></article><article><small>King Level</small><strong id="king">—</strong></article><article><small>Trophées</small><strong id="trophies">—</strong></article></section>
-<section class="panel"><div class="sectionhead"><div><p class="eyebrow">DÉCISION DU COACH</p><h2>Améliorations recommandées</h2></div><span class="pill">Basé sur ta collection</span></div><div id="recommendations" class="recommendations"><div class="empty">Synchronise ton compte pour calculer tes priorités d'amélioration.</div></div></section>
-<section class="panel"><div class="sectionhead"><div><p class="eyebrow">INVENTAIRE</p><h2>Mes ressources F2P</h2></div><span class="pill">Saisie manuelle</span></div><p class="muted">L'API officielle ne donne pas les stocks privés. Renseigne-les ici ; ils restent dans ton navigateur.</p><div class="resources" id="resources">
-<label>Or<input type="number" min="0" id="gold" placeholder="Ex. 25000"></label><label>Jokers communs<input type="number" min="0" id="common" placeholder="0"></label><label>Jokers rares<input type="number" min="0" id="rare" placeholder="0"></label><label>Jokers épiques<input type="number" min="0" id="epic" placeholder="0"></label><label>Jokers légendaires<input type="number" min="0" id="legendary" placeholder="0"></label><label>Jokers champions<input type="number" min="0" id="champion" placeholder="0"></label><label>Livres (quantité) <input type="number" min="0" id="books" placeholder="0"></label><label>Fragments d'évolution<input type="number" min="0" id="shards" placeholder="0"></label></div><button class="secondary" id="saveResources">Enregistrer mes ressources</button><span id="saved" class="muted"></span></section>
-<section class="panel"><div class="sectionhead"><div><p class="eyebrow">COLLECTION COMPLÈTE</p><h2>Mes cartes</h2></div><input id="filter" class="filter" placeholder="Rechercher une carte…"></div><div id="collection" class="collection"><div class="empty">Aucune collection chargée.</div></div></section>
-<footer>CLASH COMMAND · Projet indépendant non affilié à Supercell · Tes ressources privées restent sur cet appareil.</footer></main><script src="./app.js"></script></body></html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#102b55">
+<meta name="description" content="CLASH COMMAND — ton coach de progression Clash Royale 100% free to play.">
+<title>CLASH COMMAND — Arène F2P</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet"><link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<div class="page-glow"></div>
+<header class="topbar">
+  <a class="brand" href="./" aria-label="CLASH COMMAND accueil">
+    <div class="brand-shield"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 4 54 12v17c0 15-9 24-22 31C19 53 10 44 10 29V12Z" fill="#e9b94e" stroke="#fff0b5" stroke-width="3"/><path d="m18 34 9-17 5 9 6-9 8 17-14-5Z" fill="#254f83" stroke="#15345b" stroke-width="2"/><path d="M23 42h18" stroke="#15345b" stroke-width="4" stroke-linecap="round"/></svg></div>
+    <div><b>CLASH COMMAND</b><small>ARENA INTELLIGENCE <i>•</i> FREE TO PLAY</small></div>
+  </a>
+  <div class="top-right"><span class="live-dot"></span><span id="status">Vérification API…</span><span class="top-season">SAISON F2P</span></div>
+</header>
+<main>
+<section class="hero">
+  <div class="hero-copy"><div class="eyebrow"><span class="eyebrow-star">✦</span> TON COACH DE PROGRESSION</div>
+    <h1>Deviens maître<br>de <em>ton arène.</em></h1>
+    <p class="hero-sub">Chaque pièce d'or compte. Analyse ta collection, choisis tes meilleures améliorations et garde tes ressources pour les bons moments.</p>
+    <div class="hero-chips"><span>♛ COLLECTION RÉELLE</span><span>✦ CONSEILS F2P</span><span>◷ SYNC AUTO</span></div>
+  </div>
+  <div class="hero-art" aria-hidden="true"><div class="arena-ring ring-one"></div><div class="arena-ring ring-two"></div><div class="hero-crown">♛</div><div class="elixir-orb orb-one"><span>✦</span></div><div class="elixir-orb orb-two"><span>✦</span></div><div class="gold-coin coin-one">G</div><div class="gold-coin coin-two">G</div><div class="hero-ribbon">ROYALE<br><b>COMMAND</b></div></div>
+</section>
+<section class="player-panel">
+  <div class="player-label"><div class="mini-crown">♛</div><div><b>TON PROFIL JOUEUR</b><small>Connecté à ta progression Clash Royale</small></div></div>
+  <div class="player-controls"><label class="tag-wrap"><span>TAG JOUEUR</span><input id="tag" value="8PUYC8QYG" placeholder="#TAG" aria-label="Tag joueur"></label><button id="load" class="gold-button"><span>↻</span> Actualiser</button></div>
+  <small id="sync" class="sync-line">En attente de synchronisation</small>
+</section>
+<div id="notice" class="notice"><span class="notice-icon">✦</span><span>Préparation de ton campement…</span></div>
+<section class="stats" id="stats">
+  <article class="stat-card stat-blue"><div class="stat-icon">▣</div><small>CARTES RÉCUPÉRÉES</small><strong id="count">—</strong><span class="stat-foot">Dans ta collection</span></article>
+  <article class="stat-card stat-purple"><div class="stat-icon">⬆</div><small>NIVEAU MOYEN</small><strong id="avg">—</strong><span class="stat-foot">Puissance globale</span></article>
+  <article class="stat-card stat-gold"><div class="stat-icon">♛</div><small>KING LEVEL</small><strong id="king">—</strong><span class="stat-foot">Niveau du roi</span></article>
+  <article class="stat-card stat-trophy"><div class="stat-icon">🏆</div><small>TROPHÉES</small><strong id="trophies">—</strong><span class="stat-foot">Ta progression</span></article>
+</section>
+<section class="panel recommendation-panel">
+  <div class="sectionhead"><div><div class="section-kicker"><span>✦</span> LE CONSEIL DU ROI</div><h2>Améliorations recommandées</h2><p class="section-desc">Les cartes qui méritent tes prochaines ressources.</p></div><span class="pill"><span class="pill-dot"></span> ANALYSE DE COLLECTION</span></div>
+  <div id="recommendations" class="recommendations"><div class="empty">Synchronise ton compte pour calculer tes priorités d'amélioration.</div></div>
+</section>
+<section class="panel resources-panel"><div class="sectionhead"><div><div class="section-kicker"><span>✦</span> TON TRÉSOR</div><h2>Réserve de ressources</h2><p class="section-desc">Garde un œil sur tes stocks et évite les dépenses inutiles.</p></div><span class="pill pill-elixir"><span class="elixir-gem"></span> INVENTAIRE F2P</span></div>
+<p class="muted resource-note">Les stocks privés ne sont pas fournis par l'API officielle. Tes valeurs sont enregistrées uniquement dans ton navigateur.</p>
+<div class="resources" id="resources">
+<label><span class="resource-symbol gold-symbol">G</span>Or<input type="number" min="0" id="gold" placeholder="Ex. 25 000"></label>
+<label><span class="resource-symbol common-symbol">✦</span>Jokers communs<input type="number" min="0" id="common" placeholder="0"></label>
+<label><span class="resource-symbol rare-symbol">✦</span>Jokers rares<input type="number" min="0" id="rare" placeholder="0"></label>
+<label><span class="resource-symbol epic-symbol">✦</span>Jokers épiques<input type="number" min="0" id="epic" placeholder="0"></label>
+<label><span class="resource-symbol legendary-symbol">✦</span>Jokers légendaires<input type="number" min="0" id="legendary" placeholder="0"></label>
+<label><span class="resource-symbol champion-symbol">♛</span>Jokers champions<input type="number" min="0" id="champion" placeholder="0"></label>
+<label><span class="resource-symbol book-symbol">▤</span>Livres<input type="number" min="0" id="books" placeholder="0"></label>
+<label><span class="resource-symbol elixir-symbol">◆</span>Fragments d'évolution<input type="number" min="0" id="shards" placeholder="0"></label>
+</div><div class="resource-actions"><button class="blue-button" id="saveResources">♜ Enregistrer mon trésor</button><span id="saved" class="muted"></span></div>
+</section>
+<section class="panel collection-panel"><div class="sectionhead"><div><div class="section-kicker"><span>✦</span> TON ARMÉE</div><h2>Collection de cartes</h2><p class="section-desc">Retrouve tes cartes et leurs niveaux.</p></div><label class="filter-wrap">⌕ <input id="filter" class="filter" placeholder="Rechercher une carte…" aria-label="Rechercher une carte"></label></div>
+<div id="collection" class="collection"><div class="empty">Aucune collection chargée.</div></div></section>
+<footer><div class="footer-mark">♛</div><b>CLASH COMMAND</b><span>Projet indépendant non affilié à Supercell.</span><span>Fait pour progresser sans dépenser.</span></footer>
+</main><script src="./app.js"></script></body></html>
