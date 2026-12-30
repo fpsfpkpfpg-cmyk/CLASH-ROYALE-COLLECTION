@@ -10,13 +10,13 @@ const API=(process.env.CLASH_ROYALE_API_BASE_URL||"https://proxy.royaleapi.dev/v
 function tag(v){return String(v||"").replace(/^#/,"").toUpperCase().replace(/[^A-Z0-9]/g,"");}
 async function cr(pathname){
  const token=process.env.CLASH_ROYALE_API_TOKEN;
- if(!token) throw Object.assign(new Error("Clé API absente. Ajoute CLASH_ROYALE_API_TOKEN dans les variables d'environnement du serveur."),{status:503});
+ if(!token) throw Object.assign(new Error("API key missing. Add CLASH_ROYALE_API_TOKEN to the server environment variables."),{status:503});
  const r=await fetch(API+pathname,{headers:{Authorization:"Bearer "+token,Accept:"application/json"}});
  const data=await r.json().catch(()=>({}));
  if(!r.ok) throw Object.assign(new Error(data.message||"Erreur API Clash Royale ("+r.status+")"),{status:r.status});
  return data;
 }
-function validateTag(v){const t=tag(v);if(!t||!/^[0289CGJLPQRUV]+$/.test(t))throw Object.assign(new Error("Tag invalide. Vérifie les caractères et le #."),{status:400});return t;}
+function validateTag(v){const t=tag(v);if(!t||!/^[0289CGJLPQRUV]+$/.test(t))throw Object.assign(new Error("Invalid player tag. Check the characters and the # prefix."),{status:400});return t;}
 app.get("/api/health",(req,res)=>res.json({ok:true,configured:Boolean(process.env.CLASH_ROYALE_API_TOKEN),proxy:API.includes("royaleapi.dev")?"RoyaleAPI proxy":"Supercell API",defaultTag:process.env.DEFAULT_PLAYER_TAG||"8PUYC8QYG"}));
 app.get("/api/player/:tag",async(req,res)=>{try{const t=validateTag(req.params.tag);res.json(await cr("/players/%23"+encodeURIComponent(t)));}catch(e){res.status(e.status||500).json({error:e.message});}});
 app.get("/api/player/:tag/analysis",async(req,res)=>{
