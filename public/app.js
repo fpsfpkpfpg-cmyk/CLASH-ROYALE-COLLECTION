@@ -1,4 +1,4 @@
-let cards=[];let player=null;let recentBattles=[];let battleFilter="all";const $=id=>document.getElementById(id);
+let cards=[];let player=null;let recentBattles=[];let battleErrorMessage=null;let battleFilter="all";const $=id=>document.getElementById(id);
 const fields=["gold","gems","common","rare","epic","legendary","champion","potionBoost","shards","heroicCoins","crystals","stars"];
 function numericValue(value){const digits=String(value??"").replace(/[^0-9]/g,"");return digits?Number(digits):0;}
 function formatValue(value){return numericValue(value).toLocaleString("en-US");}
@@ -24,12 +24,13 @@ function parseBattleDate(s){
  return m?new Date(Date.UTC(+m[1],+m[2]-1,+m[3],+m[4],+m[5],+m[6])):null;
 }
 function renderBattles(){
+ if(battleErrorMessage&&!recentBattles.length){$("winRate").textContent="—";$("battleRecord").innerHTML="";$("battleSummary").textContent="Battle history unavailable";$("battleStrip").innerHTML='<div class="empty">Could not load the battle log: '+esc(battleErrorMessage)+'. Try refreshing the player data.</div>';return;}
  const list=recentBattles.filter(b=>battleFilter==="all"||b.ranked);
  const wins=list.filter(b=>b.result==="win").length,losses=list.filter(b=>b.result==="loss").length,draws=list.filter(b=>b.result==="draw").length;
  const decided=wins+losses;
  $("winRate").textContent=decided?(wins/decided*100).toFixed(2)+"%":"—";
  $("battleRecord").innerHTML='<span class="record-win">'+wins+'V</span><span class="record-loss">'+losses+'D</span><span class="record-draw">'+draws+'N</span>';
- $("battleSummary").textContent=list.length+(list.length===1?" battle shown":" battles shown")+(battleFilter==="ranked"?" in ranked mode":" · "+recentBattles.filter(b=>b.ranked).length+" ranked");
+ $("battleSummary").textContent=list.length+(list.length===1?" battle shown":" battles shown")+(battleFilter==="ranked"?" in ranked mode":" · "+recentBattles.filter(b=>b.ranked).length+" ranked")+(battleErrorMessage?" · partial data":"");
  $("battleStrip").innerHTML=list.length?list.slice().reverse().map((b,i)=>{
   const d=parseBattleDate(b.time),label=(d?d.toLocaleString("en-US"):"Unknown date")+" · "+b.mode+" · "+b.opponent+" · "+(b.crowns??"?")+"-"+(b.opponentCrowns??"?");
   return '<div class="battle-bar '+b.result+'" title="'+esc(label)+'" aria-label="'+esc(label)+'"></div>';
@@ -99,6 +100,7 @@ function renderUpgradeProgress(){
 
 function renderAnalytics(){
  const root=$("battleAnalytics");if(!root)return;
+ if(battleErrorMessage&&!recentBattles.length){root.innerHTML='<p class="muted data-warning">Battle analytics unavailable because the battle log could not be loaded: '+esc(battleErrorMessage)+'. Refresh player data to try again.</p>';return;}
  const decided=recentBattles.filter(b=>b.result==="win"||b.result==="loss"),wins=decided.filter(b=>b.result==="win").length;
  const modeMap=new Map(),deckMap=new Map(),cardMap=new Map();
  recentBattles.forEach(b=>{
@@ -236,7 +238,7 @@ async function sync(){$("load").disabled=true;$("load").textContent="Loading…"
 const seasonalRoad=player.progress?.[currentSeasonKey]||null;
 const seasonalTrophies=Number(seasonalRoad?.trophies);
 const displayedTrophies=Number.isFinite(seasonalTrophies)&&seasonalTrophies>=14000?seasonalTrophies:Number(player.trophies);
-$("profileTrophies").textContent=Number.isFinite(displayedTrophies)?displayedTrophies.toLocaleString("en-US"):"—";const rankLabel=rankedName(player),rankSrc=rankedImage(player);$("profileRank").textContent=rankLabel;$("rankBadge").querySelector("b").textContent=rankLabel;document.querySelectorAll("#rankBadge img,.rank-icon").forEach(img=>{img.src=rankSrc;img.alt=rankLabel;img.style.display="";const emoji=img.parentElement.querySelector(".rank-emoji");if(emoji)emoji.style.display="none";});$("tag").value="#"+(data.tag||cleanTag);try{localStorage.setItem("cc_player_tag",$("tag").value);}catch{}$("sync").textContent="Last API sync · "+new Date(data.generatedAt).toLocaleString("en-US")+" · "+data.battleCount+" battles"+(data.battleError?" · Battlelog unavailable":"");saveProgressSnapshot(data);$("status").textContent="Data synced";recentBattles=data.battles||[];recommend(player,data.battleCount);render();renderUpgradeProgress();renderBattles();renderAnalytics();populatePlanner();renderPlanner();renderHistory();renderCollectionMastery();renderDeckIntelligence();renderMatchupDashboard();}catch(e){$("status").textContent="Waiting for data";$("sync").textContent="Sync unavailable · "+(e?.message||"Unknown error");}finally{$("load").disabled=false;$("load").innerHTML="<span>↻</span> Refresh";}}
+$("profileTrophies").textContent=Number.isFinite(displayedTrophies)?displayedTrophies.toLocaleString("en-US"):"—";const rankLabel=rankedName(player),rankSrc=rankedImage(player);$("profileRank").textContent=rankLabel;$("rankBadge").querySelector("b").textContent=rankLabel;document.querySelectorAll("#rankBadge img,.rank-icon").forEach(img=>{img.src=rankSrc;img.alt=rankLabel;img.style.display="";const emoji=img.parentElement.querySelector(".rank-emoji");if(emoji)emoji.style.display="none";});$("tag").value="#"+(data.tag||cleanTag);try{localStorage.setItem("cc_player_tag",$("tag").value);}catch{}$("sync").textContent="Last API sync · "+new Date(data.generatedAt).toLocaleString("en-US")+" · "+data.battleCount+" battles"+(data.battleError?" · Battlelog unavailable":"");saveProgressSnapshot(data);$("status").textContent="Data synced";recentBattles=data.battles||[];battleErrorMessage=data.battleError||null;recommend(player,data.battleCount);render();renderUpgradeProgress();renderBattles();renderAnalytics();populatePlanner();renderPlanner();renderHistory();renderCollectionMastery();renderDeckIntelligence();renderMatchupDashboard();}catch(e){$("status").textContent="Waiting for data";$("sync").textContent="Sync unavailable · "+(e?.message||"Unknown error");}finally{$("load").disabled=false;$("load").innerHTML="<span>↻</span> Refresh";}}
 $("load").onclick=sync;$("filter").oninput=render;
 
 $("changePlayer").onclick=()=>{const tag=$("tag").value.trim().replace(/^#/,"").toUpperCase();if(!/^[0289PYLQGRJCUV]{3,15}$/.test(tag)){alert("Enter a valid Clash Royale player tag.");return;}sync();};
