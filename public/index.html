@@ -140,6 +140,8 @@ body.modal-open{overflow:hidden}
 .data-warning{font-size:10px;padding:8px 10px;border:1px solid #b68b3c66;border-radius:8px;background:#6c4a171c}
 @media(max-width:800px){.analytics-columns{grid-template-columns:1fr 1fr}.planner-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.analytics-summary,.planner-summary{grid-template-columns:1fr 1fr}.analytics-columns,.planner-list{grid-template-columns:1fr}.planner-grid{grid-template-columns:1fr 1fr}}
+.history-tabs{display:flex;gap:5px;padding:4px;background:#091a35;border-radius:9px}.history-tab{border:0;border-radius:7px;background:transparent;color:#aabed8;padding:8px 11px;font:800 10px 'Nunito';cursor:pointer}.history-tab.active{background:linear-gradient(#56b4ff,#2182d7);color:white}.history-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}.history-stat{display:flex;flex-direction:column;gap:5px;padding:12px;background:#0d223c;border:1px solid #385b7e;border-radius:10px}.history-stat>span{font-size:10px;color:#a9bdd5}.history-stat strong{font:22px 'Lilita One';color:var(--gold)}.history-stat small{font-size:9px}.history-stat .positive{color:#7de0aa}.history-stat .negative{color:#ff9b8c}.history-stat .neutral{color:#9eb4cc}.history-note{font-size:10px;margin:12px 0 0}.collection-controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:12px 0}.collection-controls label{display:flex;flex-direction:column;gap:5px;color:#a9bdd5;font-size:10px}.collection-controls select{width:100%;background:#0a1a30;border:1px solid #52769a;border-radius:8px;padding:9px;color:#fff8e9;font:700 11px 'Nunito'}.selection-summary{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 12px;padding:10px 12px;border:1px solid #52769a;border-radius:9px;background:#0d223c;font-size:10px;color:#c5d8ec}.selection-summary strong{color:#ffe08a}.selection-summary span{color:#a9bdd5}.clear-selection{margin-left:auto;border:1px solid #7895b4;border-radius:7px;padding:6px 9px;background:#173654;color:#fff;font:800 10px 'Nunito';cursor:pointer}.card-collection-item{display:flex;align-items:center;gap:5px;min-width:0}.card-collection-item .cardrow{flex:1;min-width:0}.card-select{display:grid;place-items:center;flex:0 0 18px}.card-select input{width:14px;height:14px;accent-color:#e9bd57;cursor:pointer;padding:0}
+@media(max-width:700px){.history-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.collection-controls{grid-template-columns:1fr 1fr}.history-panel .sectionhead{align-items:flex-start}}@media(max-width:480px){.collection-controls{grid-template-columns:1fr}.history-tabs{width:100%}.history-tab{flex:1}}
 </style>
 </head>
 <body>
@@ -162,8 +164,8 @@ body.modal-open{overflow:hidden}
 </section>
 <section class="player-panel">
   <div class="player-label"><div class="mini-crown">♛</div><div><b>YOUR PLAYER PROFILE</b><small>Connected to your Clash Royale progress</small></div></div>
-  <div class="player-controls"><label class="tag-wrap"><span>PLAYER TAG</span><input id="tag" value="8PUYC8QYG" placeholder="#TAG" aria-label="Player tag"></label><button id="load" class="gold-button"><span>↻</span> Refresh</button></div>
-  <small id="sync" class="sync-line">Waiting for synchronization</small>
+  <div class="player-controls"><label class="tag-wrap"><span>PLAYER TAG</span><input id="tag" value="#8PUYC8QYG" aria-label="Player tag" readonly></label><button id="load" class="gold-button"><span>↻</span> Load latest sync</button></div>
+  <small id="sync" class="sync-line">Automatic API sync about every 6 hours. This button reloads the latest published sync.</small>
 </section>
 <section class="profile-summary" id="profileSummary">
  <div class="profile-identity"><div class="profile-avatar" id="profileAvatar">♛</div><div class="profile-name-wrap"><div class="profile-tag" id="profileTag">#8PUYC8QYG</div><h2 id="profileName">Your Clash Royale profile</h2><div class="profile-clan" id="profileClan">Clash Royale Player</div></div><div class="rank-badge" id="rankBadge"><span>♛</span><b>CLASH ROYALE</b></div></div>
@@ -180,6 +182,10 @@ body.modal-open{overflow:hidden}
 <section class="panel analytics-panel">
   <div class="sectionhead"><div><div class="section-kicker">⚔ BATTLE INTELLIGENCE</div><h2>Battle Analytics</h2><p class="section-desc">Deck, card and game-mode performance from your recent battle log.</p></div><span class="pill">RECENT SAMPLE</span></div>
   <div id="battleAnalytics"><div class="empty">Sync your account to analyze recent battles.</div></div>
+</section>
+<section class="panel history-panel">
+ <div class="sectionhead"><div><div class="section-kicker">◷ ACCOUNT TIMELINE</div><h2>Progress History</h2><p class="section-desc">Track how your collection and upgrade requirements change over time.</p></div><div class="history-tabs"><button class="history-tab" data-period="7">7 days</button><button class="history-tab active" data-period="30">30 days</button><button class="history-tab" data-period="all">All time</button></div></div>
+ <div id="progressHistory"><p class="muted">History starts with each new published account sync.</p></div>
 </section>
 <section class="panel recommendation-panel">
   <div class="sectionhead"><div><div class="section-kicker"><span>✦</span> THE KING’S ADVICE</div><h2>Recommended upgrades</h2><p class="section-desc">Cards worth investing your next resources in.</p></div><span class="pill"><span class="pill-dot"></span> COLLECTION ANALYSIS</span></div>
@@ -224,7 +230,13 @@ body.modal-open{overflow:hidden}
 <label><span class="resource-symbol legendary-symbol">⭐</span>Star Points<input type="text" inputmode="numeric" id="stars" placeholder="0"></label>
 </div><div class="resource-actions"></div>
 </section>
-<section class="panel collection-panel"><div class="sectionhead"><div><div class="section-kicker"><span>✦</span> YOUR ARMY</div><h2>Card Collection</h2><p class="section-desc">Browse your cards and their levels.</p></div><label class="filter-wrap">⌕ <input id="filter" class="filter" placeholder="Search cards…" aria-label="Search cards"></label></div>
+<section class="panel collection-panel"><div class="sectionhead"><div><div class="section-kicker"><span>✦</span> YOUR ARMY</div><h2>Card Collection</h2><p class="section-desc">Filter, sort and compare your upgrade priorities.</p></div><label class="filter-wrap">⌕ <input id="filter" class="filter" placeholder="Search cards…" aria-label="Search cards"></label></div>
+<div class="collection-controls">
+ <label>Rarity<select id="rarityFilter"><option value="all">All rarities</option><option value="common">Common</option><option value="rare">Rare</option><option value="epic">Epic</option><option value="legendary">Legendary</option><option value="champion">Champion</option></select></label>
+ <label>Status<select id="statusFilter"><option value="all">All statuses</option><option value="locked">Locked</option><option value="maxed">Max level</option><option value="upgradeable">Upgradeable</option><option value="not-ready">Not upgradeable</option></select></label>
+ <label>Sort by<select id="sortCards"><option value="name">Name (A–Z)</option><option value="level">Highest level</option><option value="upgrade">Lowest gold cost</option><option value="missing">Fewest cards missing</option></select></label>
+</div>
+<div id="selectionSummary" class="selection-summary"><span>Select cards to estimate their combined upgrade cost.</span></div>
 <div id="collection" class="collection"><div class="empty">No collection loaded.</div></div></section>
 
 <div id="cardModal" class="card-modal" hidden role="dialog" aria-modal="true" aria-labelledby="cardModalName">
@@ -240,4 +252,4 @@ body.modal-open{overflow:hidden}
  </div>
 </div>
 <footer><div class="footer-mark">♛</div><b>CLASH COMMAND</b><span>An independent project, not affiliated with Supercell.</span><span>Built to help you progress without spending.</span></footer>
-</main><script src="./app.js?v=20261231-abc-upgrade-1"></script></body></html>
+</main><script src="./app.js?v=20261231-rest-de"></script></body></html>
