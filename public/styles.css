@@ -206,3 +206,5 @@ body.modal-open{overflow:hidden}
 .cardrow .card-main>span:last-child{display:block;flex:1 1 0;min-width:0;overflow:visible}
 .cardrow .card-main b{display:block;max-width:100%;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:break-word;word-break:normal;line-height:1.12}
 .cardrow .level{flex:0 0 auto;margin-left:2px}
+
+.rank-badge .rank-emoji{font-size:58px;line-height:64px;filter:drop-shadow(0 3px 4px #0008)}.profile-metric .rank-emoji{font-size:31px;line-height:34px;flex-shrink:0}@media(max-width:700px){.rank-badge .rank-emoji{font-size:36px;line-height:40px}}
