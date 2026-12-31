@@ -96,6 +96,7 @@ jobs:
             const mode = battle.gameMode?.name || battle.type || "Unknown";
             const ranked = /pathOfLegend|ranked/i.test(String(battle.type || "") + " " + mode);
             const deck = (own.cards || []).map(card => card.name).filter(Boolean);
+            const enemyDeck = (enemy.cards || []).map(card => card.name).filter(Boolean);
             return {
               time: battle.battleTime || "",
               type: battle.type || "",
@@ -105,6 +106,7 @@ jobs:
               crowns: own.crowns ?? null,
               opponentCrowns: enemy.crowns ?? null,
               opponent: enemy.name || "Opponent",
+              enemyDeck,
               deck
             };
           });
