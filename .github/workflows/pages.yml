@@ -1,23 +1,19 @@
-name: CLASH COMMAND — sync and publish
+name: CLASH COMMAND — deploy static site
+
 on:
   push:
     branches: [main]
   workflow_dispatch:
-    inputs:
-      player_tag:
-        description: "Clash Royale player tag (with or without #)"
-        required: true
-        default: "8PUYC8QYG"
-        type: string
-  schedule:
-    - cron: "17 */6 * * *"
+
 permissions:
   contents: read
   pages: write
   id-token: write
+
 concurrency:
   group: pages
   cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -30,164 +26,9 @@ jobs:
           node-version: 22
       - name: Validate dashboard JavaScript
         run: node --check public/app.js
-      - name: Fetch Clash Royale data
-        env:
-          CR_TOKEN: ${{ secrets.CLASH_ROYALE_API_TOKEN }}
-          PLAYER_TAG: ${{ inputs.player_tag || '8PUYC8QYG' }}
-          CR_API: "https://proxy.royaleapi.dev/v1"
-        run: |
-          node --input-type=module <<'NODE'
-          import fs from 'node:fs';
-          const token = process.env.CR_TOKEN;
-          if (!token) throw new Error('Secret CLASH_ROYALE_API_TOKEN manquant dans GitHub Settings → Secrets and variables → Actions.');
-          const tag = (process.env.PLAYER_TAG || '').replace(/^#/, '').toUpperCase();
-          if (!/^[0289PYLQGRJCUV]+$/.test(tag)) throw new Error('PLAYER_TAG invalide');
-          const base = process.env.CR_API.replace(/\/$/, '');
-          async function get(path) {
-            let lastError;
-            for (let attempt = 1; attempt <= 3; attempt++) {
-              try {
-                const r = await fetch(base + path, {
-                  headers: { Authorization: 'Bearer ' + token, auth: token, Accept: 'application/json' },
-                  signal: AbortSignal.timeout(20000)
-                });
-                const raw = await r.text();
-                let body = {};
-                try { body = raw ? JSON.parse(raw) : {}; } catch {}
-                if (!r.ok) {
-                  const detail = body.message || body.reason || raw.slice(0, 180) || r.statusText;
-                  throw new Error('HTTP ' + r.status + ' sur ' + path + ' : ' + detail);
-                }
-                return body;
-              } catch (error) {
-                lastError = error;
-                if (attempt < 3) await new Promise(resolve => setTimeout(resolve, attempt * 1500));
-              }
-            }
-            throw lastError;
-          }
-          const encoded = encodeURIComponent('#' + tag);
-          // Le profil est indispensable. L'historique de combats est facultatif :
-          // une erreur sur battlelog ne doit jamais empêcher l'affichage de la collection.
-          const player = await get('/players/' + encoded);
-          let battles = [];
-          let battleError = null;
-          try {
-            const result = await get('/players/' + encoded + '/battlelog');
-            battles = Array.isArray(result) ? result : [];
-          } catch (error) {
-            battleError = error.message;
-            console.warn('Battlelog indisponible : ' + battleError);
-          }
-          let catalog = [];
-          let supportCatalog = [];
-          try {
-            const response = await get('/cards');
-            catalog = Array.isArray(response.items) ? response.items : Array.isArray(response) ? response : [];
-            supportCatalog = Array.isArray(response.supportItems) ? response.supportItems : [];
-            console.log('Catalogue global récupéré : ' + catalog.length + ' cartes + ' + supportCatalog.length + ' Tower Troops.');
-          } catch (error) {
-            console.warn('Catalogue global indisponible : ' + error.message);
-          }
-          const usage = new Map();
-          const recentBattles = (Array.isArray(battles) ? battles : []).slice(0, 30).map((battle) => {
-            const own = battle.team?.[0] || {};
-            const enemy = battle.opponent?.[0] || {};
-            let result = "unknown";
-            if (typeof battle.boatBattleWon === "boolean") result = battle.boatBattleWon ? "win" : "loss";
-            else if (own.trophyChange && enemy.trophyChange &&
-                     Math.sign(own.trophyChange) !== Math.sign(enemy.trophyChange)) {
-              result = own.trophyChange > 0 ? "win" : "loss";
-            } else if (Number.isFinite(own.crowns) && Number.isFinite(enemy.crowns)) {
-              result = own.crowns > enemy.crowns ? "win" : own.crowns < enemy.crowns ? "loss" : "draw";
-            }
-            const mode = battle.gameMode?.name || battle.type || "Unknown";
-            const ranked = /pathOfLegend|ranked/i.test(String(battle.type || "") + " " + mode);
-            const deck = (own.cards || []).map(card => card.name).filter(Boolean);
-            const enemyDeck = (enemy.cards || []).map(card => card.name).filter(Boolean);
-            return {
-              time: battle.battleTime || "",
-              type: battle.type || "",
-              mode,
-              ranked,
-              result,
-              crowns: own.crowns ?? null,
-              opponentCrowns: enemy.crowns ?? null,
-              opponent: enemy.name || "Opponent",
-              enemyDeck,
-              deck
-            };
-          });
-          let battleCount = 0;
-          for (const battle of recentBattles) {
-            if (!battle.deck.length) continue;
-            battleCount++;
-            for (const name of battle.deck) {
-              const stats = usage.get(name) || { played: 0, wins: 0, losses: 0 };
-              stats.played++;
-              if (battle.result === "win") stats.wins++;
-              if (battle.result === "loss") stats.losses++;
-              usage.set(name, stats);
-            }
-          }
-          const collectionBadge = (player.badges || []).find(b => b.name === "CollectionLevel");
-          const collectionLevel = Number(player.collectionLevel) > 0
-            ? Number(player.collectionLevel)
-            : Number(collectionBadge?.progress) || null;
-          player.collectionLevel = collectionLevel;
-          // Supercell API levels are rarity-relative (e.g. a Legendary level 8 is game level 16).
-          // Convert every card to the current unified in-game scale, where the cap is 16.
-          const startLevel = { common: 1, rare: 3, epic: 6, legendary: 9, champion: 11 };
-          const ownedCards = player.cards || [];
-          const ownedSupportCards = player.supportCards || [];
-          const towerCatalogue = supportCatalog.map(card => ({ ...card, type: "towerTroop" }));
-          const knownTowerNames = new Set(towerCatalogue.map(card => card.name));
-          const missingOwnedTowers = ownedSupportCards.filter(card => !knownTowerNames.has(card.name)).map(card => ({ ...card, type: "towerTroop" }));
-          const fullCatalogue = catalog.concat(towerCatalogue, missingOwnedTowers);
-          const catalogueSource = fullCatalogue.length ? fullCatalogue : ownedCards.concat(ownedSupportCards.map(card => ({ ...card, type: "towerTroop" })));
-          player.catalogueComplete = catalog.length > 0;
-          player.towerCatalogueComplete = supportCatalog.length > 0;
-          player.cards = catalogueSource.map(baseCard => {
-            const card = ownedCards.concat(ownedSupportCards).find(item => item.name === baseCard.name);
-            const rarity = String(baseCard.rarity?.name || baseCard.rarity || card?.rarity?.name || card?.rarity || "").toLowerCase();
-            const apiMaxLevel = Number(card?.maxLevel);
-            const apiLevel = Number(card?.level);
-            const displayLevel = Number(card?.displayLevel);
-            const level = card
-              ? Number.isFinite(displayLevel) && displayLevel > 0
-                ? displayLevel
-                : Number.isFinite(apiLevel) && Number.isFinite(apiMaxLevel)
-                  ? Math.min(16, apiLevel + Math.max(0, 16 - apiMaxLevel))
-                  : apiLevel
-              : (startLevel[rarity] || 1);
-            const stats = usage.get(baseCard.name) || { played: 0, wins: 0, losses: 0 };
-            const played = stats.played;
-            const decided = stats.wins + stats.losses;
-            return {
-              ...baseCard,
-              ...(card || {}),
-              rarity,
-              apiLevel: Number.isFinite(apiLevel) ? apiLevel : null,
-              apiMaxLevel: Number.isFinite(apiMaxLevel) ? apiMaxLevel : null,
-              level: Number.isFinite(level) ? level : (startLevel[rarity] || 1),
-              maxLevel: 16,
-              count: Number(card?.count) || 0,
-              unlocked: Boolean(card),
-              usageBattles: played,
-              usageRate: battleCount ? Math.round(played / battleCount * 100) : 0,
-              cardWins: stats.wins,
-              cardLosses: stats.losses,
-              cardWinRate: decided ? Math.round(stats.wins / decided * 1000) / 10 : null
-            };
-          });
-          fs.mkdirSync('_site/data', { recursive: true });
-          fs.writeFileSync('_site/data/analysis.json', JSON.stringify({
-            tag, generatedAt: new Date().toISOString(), battleCount, battles: recentBattles, battleError, player
-          }));
-          console.log('Profil récupéré : ' + (player.name || tag) + ' ; ' + (player.cards || []).length + ' cartes ; ' + battleCount + ' combats.' + (battleError ? ' Battlelog : ' + battleError : ''));
-          NODE
       - name: Prepare static site
         run: |
+          mkdir -p _site
           cp -R public/. _site/
           touch _site/.nojekyll
       - name: Configure Pages
