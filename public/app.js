@@ -1,7 +1,7 @@
 let cards=[];let player=null;let recentBattles=[];let battleFilter="all";const $=id=>document.getElementById(id);
 const fields=["gold","gems","common","rare","epic","legendary","champion","potionBoost","shards","heroicCoins","crystals","stars"];
 function numericValue(value){const digits=String(value??"").replace(/[^0-9]/g,"");return digits?Number(digits):0;}
-function formatValue(value){return numericValue(value).toLocaleString("fr-FR");}
+function formatValue(value){return numericValue(value).toLocaleString("en-US");}
 function resources(){return Object.fromEntries(fields.filter(k=>$(k)).map(k=>[k,numericValue($(k).value)]));}
 function loadResources(){try{const r=JSON.parse(localStorage.getItem("cc_resources")||"{}");if(r.potionBoost===undefined&&r.books!==undefined)r.potionBoost=r.books;fields.forEach(k=>{if($(k))$(k).value=r[k]===undefined?"":formatValue(r[k]);});}catch{}}
 function saveResources(){try{localStorage.setItem("cc_resources",JSON.stringify(resources()));}catch(e){}}
@@ -26,7 +26,7 @@ function renderBattles(){
  $("battleRecord").innerHTML='<span class="record-win">'+wins+'V</span><span class="record-loss">'+losses+'D</span><span class="record-draw">'+draws+'N</span>';
  $("battleSummary").textContent=list.length+(list.length===1?" battle shown":" battles shown")+(battleFilter==="ranked"?" in ranked mode":" · "+recentBattles.filter(b=>b.ranked).length+" ranked");
  $("battleStrip").innerHTML=list.length?list.slice().reverse().map((b,i)=>{
-  const d=parseBattleDate(b.time),label=(d?d.toLocaleString("fr-FR"):"Unknown date")+" · "+b.mode+" · "+b.opponent+" · "+(b.crowns??"?")+"-"+(b.opponentCrowns??"?");
+  const d=parseBattleDate(b.time),label=(d?d.toLocaleString("en-US"):"Unknown date")+" · "+b.mode+" · "+b.opponent+" · "+(b.crowns??"?")+"-"+(b.opponentCrowns??"?");
   return '<div class="battle-bar '+b.result+'" title="'+esc(label)+'" aria-label="'+esc(label)+'"></div>';
  }).join(""):'<div class="empty">No battles in this category among the available recent battles.</div>';
 }
@@ -103,15 +103,45 @@ function renderPlanner(){
  const rows=selected.map(c=>{const r=rarityKey(c),need=cardsNeeded(c),owned=Math.max(0,Number(c.count)||0),next=nextCardRequirement(c),nextGap=Math.max(0,next-owned);return '<div class="planner-card">'+art(c,"planner-art")+'<div><b>'+esc(c.name)+'</b><small>Level '+cardLevel(c)+' → 16 · '+(c.unlocked===false?'Not unlocked':'Next: '+(nextGap?nextGap+' cards missing':'Ready'))+'</small></div><strong>'+goldNeeded(c).toLocaleString("en-US")+' gold</strong></div>';}).join("");
  root.innerHTML='<div class="planner-summary"><div><strong>'+gold.toLocaleString("en-US")+'</strong><span>Gold to max deck</span></div><div><strong>'+totalMissing.toLocaleString("en-US")+'</strong><span>Cards missing after Wild Cards</span></div><div><strong>'+Math.max(0,gold-availableGold).toLocaleString("en-US")+'</strong><span>Gold still needed</span></div></div><div class="planner-list">'+rows+'</div><p class="muted planner-note">Wild Cards are deducted from the shared rarity pool. This is a planning estimate: check each in-game upgrade screen before confirming a spend.</p>';
 }
+let selectedCards=new Set();
+let historyPeriod="30";
+function loadProgressHistory(){
+ try{return JSON.parse(localStorage.getItem("cc_progress_history")||"[]");}catch{return [];}
+}
+function saveProgressSnapshot(data){
+ if(!data?.generatedAt||!data.player)return;
+ const history=loadProgressHistory(),stamp=data.generatedAt;
+ if(history.some(x=>x.generatedAt===stamp))return;
+ const all=data.player.cards||[],unlocked=all.filter(c=>c.unlocked!==false);
+ const maxed=unlocked.filter(c=>cardLevel(c)>=16).length;
+ const missing=unlocked.reduce((sum,c)=>sum+(cardLevel(c)>=16?0:Math.max(0,cardsNeeded(c)-Math.max(0,Number(c.count)||0))),0);
+ const gold=unlocked.reduce((sum,c)=>sum+goldNeeded(c),0);
+ const snapshot={generatedAt:stamp,maxed,unlocked:unlocked.length,average:unlocked.length?unlocked.reduce((s,c)=>s+cardLevel(c),0)/unlocked.length:0,missing,gold,wins:Number(data.player.wins)||0,trophies:Number(data.player.trophies)||0};
+ history.push(snapshot);history.sort((a,b)=>Date.parse(a.generatedAt)-Date.parse(b.generatedAt));
+ try{localStorage.setItem("cc_progress_history",JSON.stringify(history.slice(-180)));}catch{}
+}
+function renderHistory(){
+ const root=$("progressHistory");if(!root)return;
+ const all=loadProgressHistory(),now=Date.now(),cutoff=historyPeriod==="all"?0:now-Number(historyPeriod)*86400000;
+ const points=all.filter(x=>Date.parse(x.generatedAt)>=cutoff);
+ if(!points.length){root.innerHTML='<p class="muted">History starts with each new published account sync. It is stored locally in this browser.</p>';return;}
+ const first=points[0],last=points[points.length-1],delta=(key)=>last[key]-first[key],fmt=n=>Math.round(n).toLocaleString("en-US");
+ const stat=(label,value,change,inverse=false)=>'<div class="history-stat"><span>'+label+'</span><strong>'+value+'</strong><small class="'+(change===0?'neutral':((change>0)!==inverse?'positive':'negative'))+'">'+(change>0?'+':'')+fmt(change)+' since start</small></div>';
+ root.innerHTML='<div class="history-summary">'+stat("Max-level cards",fmt(last.maxed),delta("maxed"))+stat("Average card level",last.average.toFixed(2),delta("average"))+stat("Missing cards",fmt(last.missing),delta("missing"),true)+stat("Gold to max",fmt(last.gold),delta("gold"),true)+'</div><p class="muted history-note">'+points.length+' saved snapshots · '+new Date(first.generatedAt).toLocaleString("en-US")+' → '+new Date(last.generatedAt).toLocaleString("en-US")+'. History is stored on this device and begins accumulating from the first new sync.</p>';
+}
 function render(){
  const q=$("filter").value.toLowerCase();
+ const rarityFilter=$("rarityFilter")?.value||"all",statusFilter=$("statusFilter")?.value||"all",sortMode=$("sortCards")?.value||"name";
  const rarityOrder=[["common","Common"],["rare","Rare"],["epic","Epic"],["legendary","Legendary"],["champion","Champion"]];
- const filtered=cards.map((c,index)=>({...c,_index:index})).filter(c=>c.name.toLowerCase().includes(q));
+ const filtered=cards.map((c,index)=>({...c,_index:index})).filter(c=>{
+  const level=cardLevel(c),locked=c.unlocked===false,ready=!locked&&level<16&&Number(c.count||0)>=nextCardRequirement(c);
+  return c.name.toLowerCase().includes(q)&&(rarityFilter==="all"||rarityKey(c)===rarityFilter)&&(statusFilter==="all"||(statusFilter==="locked"&&locked)||(statusFilter==="maxed"&&level>=16)||(statusFilter==="upgradeable"&&ready)||(statusFilter==="not-ready"&&!locked&&level<16&&!ready));
+ }).sort((a,b)=>sortMode==="name"?a.name.localeCompare(b.name):sortMode==="level"?cardLevel(b)-cardLevel(a):sortMode==="upgrade"?goldNeeded(a)-goldNeeded(b):sortMode==="missing"?cardsNeeded(a)-Math.max(0,Number(a.count)||0)-(cardsNeeded(b)-Math.max(0,Number(b.count)||0)):0);
  const isTowerTroop=c=>String(c.type||"").toLowerCase().replace(/[^a-z]/g,"")==="towertroop";
  const renderRows=group=>group.map(c=>{
   const level=cardLevel(c),maxed=level>=16,locked=c.unlocked===false,needed=nextCardRequirement(c),owned=Math.max(0,Number(c.count)||0),upgradeable=!locked&&!maxed&&needed>0&&owned>=needed;
   const levelLabel=maxed?'MAX':locked?'LOCKED':level;
-  return '<button type="button" class="cardrow'+(maxed?' maxed':upgradeable?' upgradeable':locked?' locked':'')+'" data-card-index="'+c._index+'" aria-label="View '+esc(c.name)+' card details"><span class="card-main">'+art(c)+'<span><b>'+esc(c.name)+'</b><small>'+(c.rarity||"Card")+'</small></span></span><span class="level"'+(upgradeable?' title="'+owned+' / '+needed+' cards owned"':'')+'>'+levelLabel+'</span></button>';
+  return '<div class="card-collection-item"><label class="card-select" title="Add to multi-card cost estimate"><input type="checkbox" data-select-card="'+c._index+'" '+(selectedCards.has(c._index)?'checked':'')+' aria-label="Select '+esc(c.name)+'"></label><button type="button" class="cardrow'+(maxed?' maxed':upgradeable?' upgradeable':locked?' locked':'')+'" data-card-index="'+c._index+'" aria-label="View '+esc(c.name)+' card details"><span class="card-main">'+art(c)+'<span><b>'+esc(c.name)+'</b><small>'+(c.rarity||"Card")+'</small></span></span><span class="level"'+(upgradeable?' title="'+owned+' / '+needed+' cards owned"':'')+'>'+levelLabel+'</span></button></div>';
  }).join("");
  const towerGroup=filtered.filter(isTowerTroop).sort((a,b)=>a.name.localeCompare(b.name));
  const towerSection=towerGroup.length?'<section class="rarity-group rarity-tower"><div class="rarity-heading"><h3>Tower Troops</h3><span>'+towerGroup.length+' cards</span></div><div class="rarity-cards">'+renderRows(towerGroup)+'</div></section>':"";
@@ -121,18 +151,29 @@ function render(){
   return '<section class="rarity-group rarity-'+key+'"><div class="rarity-heading"><h3>'+label+'</h3><span>'+group.length+' cards</span></div><div class="rarity-cards">'+renderRows(group)+'</div></section>';
  }).join("");
  $("collection").innerHTML=raritySections+towerSection||'<div class="empty">No results.</div>';
+ renderSelectionSummary();
+}
+function renderSelectionSummary(){
+ const root=$("selectionSummary");if(!root)return;
+ const chosen=[...selectedCards].map(i=>cards[i]).filter(Boolean),gold=chosen.reduce((s,c)=>s+goldNeeded(c),0),missing=chosen.reduce((s,c)=>s+Math.max(0,cardsNeeded(c)-Math.max(0,Number(c.count)||0)),0);
+ root.innerHTML=chosen.length?'<strong>'+chosen.length+' cards selected</strong><span>'+gold.toLocaleString("en-US")+' gold to max · '+missing.toLocaleString("en-US")+' cards missing</span><button type="button" id="clearSelection" class="clear-selection">Clear selection</button>':'<span>Select cards to estimate their combined upgrade cost.</span>';
+ const clear=$("clearSelection");if(clear)clear.onclick=()=>{selectedCards.clear();render();};
 }
 function openCardDetails(index){const card=cards[index];if(!card)return;const level=cardLevel(card),owned=Math.max(0,Number(card.count)||0),needed=nextCardRequirement(card),locked=card.unlocked===false,ready=!locked&&needed>0&&owned>=needed;$("cardModalArt").innerHTML=art(card,"card-modal-art");$("cardModalName").textContent=card.name;$("cardModalRarity").textContent=(card.rarity||"Card")+" · "+(locked?"Not unlocked":"Level "+level+" / 16");$("cardModalCount").textContent=locked?"—":level>=16?"MAX":owned.toLocaleString("en-US")+" / "+(needed?needed.toLocaleString("en-US"):"—");$("cardModalStatus").textContent=locked?"NOT UNLOCKED":level>=16?"MAX LEVEL":ready?"UPGRADEABLE":"Not upgradeable yet";$("cardModalStatus").className="card-modal-status"+(ready?" ready":"");$("cardModalHint").textContent=locked?"This card is part of the global catalogue but is not yet unlocked on your account.":level>=16?"This card is already at the maximum level.":ready?"You have enough cards for the next upgrade.":(needed-owned).toLocaleString("en-US")+" more cards needed for the next upgrade. Estimated gold to level 16: "+goldNeeded(card).toLocaleString("en-US")+".";
 $("cardModal").hidden=false;document.body.classList.add("modal-open");$("cardModalClose").focus();}
 function closeCardDetails(){$("cardModal").hidden=true;document.body.classList.remove("modal-open");}
 $("collection").addEventListener("click",e=>{const row=e.target.closest("[data-card-index]");if(row)openCardDetails(Number(row.dataset.cardIndex));});
+$("collection").addEventListener("change",e=>{const box=e.target.closest("[data-select-card]");if(!box)return;const index=Number(box.dataset.selectCard);if(box.checked)selectedCards.add(index);else selectedCards.delete(index);renderSelectionSummary();});
 $("cardModalClose").addEventListener("click",closeCardDetails);
 $("cardModal").addEventListener("click",e=>{if(e.target===$("cardModal"))closeCardDetails();});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("cardModal").hidden)closeCardDetails();});
-async function sync(){$("load").disabled=true;$("load").textContent="Loading…";$("sync").textContent="Fetching the latest automatic sync…";try{const r=await fetch("./data/analysis.json?t="+Date.now());if(!r.ok)throw Error("Data has not been published yet. Run the GitHub Actions workflow “Refresh CLASH COMMAND”.");const data=await r.json();if(data.error)throw Error(data.error);player=data.player;cards=player.cards||[];const unlocked=cards.filter(c=>c.unlocked!==false);$("count").textContent=unlocked.length;$("avg").textContent=unlocked.length?(unlocked.reduce((s,c)=>s+(c.level||0),0)/unlocked.length).toFixed(1):"—";$("profileCollectionLevel").textContent=player.collectionLevel??player.badges?.find(b=>b.name==="CollectionLevel")?.progress??"—";$("wins").textContent=player.wins==null?"—":Number(player.wins).toLocaleString("fr-FR");const accountBattles=Number(player.wins||0)+Number(player.losses||0);$("accountWinRate").textContent=accountBattles?(Number(player.wins||0)/accountBattles*100).toFixed(2)+"%":"—";$("profileName").textContent=player.name||"Clash Royale Player";$("profileTag").textContent=player.tag||("#"+(data.tag||""));$("profileClan").textContent=player.clan?.name?player.clan.name+" · "+(player.clan.tag||""):"No clan";const currentSeasonKey="seasonal-trophy-road-"+new Date().toISOString().slice(0,7).replace("-","");
+async function sync(){$("load").disabled=true;$("load").textContent="Loading…";$("sync").textContent="Fetching the latest automatic sync…";try{const r=await fetch("./data/analysis.json?t="+Date.now());if(!r.ok)throw Error("Data has not been published yet. Run the GitHub Actions workflow “Refresh CLASH COMMAND”.");const data=await r.json();if(data.error)throw Error(data.error);player=data.player;cards=player.cards||[];const unlocked=cards.filter(c=>c.unlocked!==false);$("count").textContent=unlocked.length;$("avg").textContent=unlocked.length?(unlocked.reduce((s,c)=>s+(c.level||0),0)/unlocked.length).toFixed(1):"—";$("profileCollectionLevel").textContent=player.collectionLevel??player.badges?.find(b=>b.name==="CollectionLevel")?.progress??"—";$("wins").textContent=player.wins==null?"—":Number(player.wins).toLocaleString("en-US");const accountBattles=Number(player.wins||0)+Number(player.losses||0);$("accountWinRate").textContent=accountBattles?(Number(player.wins||0)/accountBattles*100).toFixed(2)+"%":"—";$("profileName").textContent=player.name||"Clash Royale Player";$("profileTag").textContent=player.tag||("#"+(data.tag||""));$("profileClan").textContent=player.clan?.name?player.clan.name+" · "+(player.clan.tag||""):"No clan";const currentSeasonKey="seasonal-trophy-road-"+new Date().toISOString().slice(0,7).replace("-","");
 const seasonalRoad=player.progress?.[currentSeasonKey]||null;
 const seasonalTrophies=Number(seasonalRoad?.trophies);
 const displayedTrophies=Number.isFinite(seasonalTrophies)&&seasonalTrophies>=14000?seasonalTrophies:Number(player.trophies);
-$("profileTrophies").textContent=Number.isFinite(displayedTrophies)?displayedTrophies.toLocaleString("fr-FR"):"—";$("profileRank").textContent=rankedName(player);$("rankBadge").querySelector("b").textContent=rankedName(player);$("rankBadge").querySelector("span").textContent=rankedName(player)==="Unranked"?"♛":"🏅";$("tag").value="#"+(data.tag||"8PUYC8QYG");$("sync").textContent="Last synced · "+new Date(data.generatedAt).toLocaleString("fr-FR")+" · "+data.battleCount+" battles";$("status").textContent="Data synced";recentBattles=data.battles||[];recommend(player,data.battleCount);render();renderUpgradeProgress();renderBattles();renderAnalytics();populatePlanner();renderPlanner();}catch(e){$("status").textContent="Waiting for data";$("sync").textContent="Sync unavailable";}finally{$("load").disabled=false;$("load").innerHTML="<span>↻</span> Refresh";}}
-$("load").onclick=sync;$("filter").oninput=render;loadResources();sync();
+$("profileTrophies").textContent=Number.isFinite(displayedTrophies)?displayedTrophies.toLocaleString("en-US"):"—";$("profileRank").textContent=rankedName(player);$("rankBadge").querySelector("b").textContent=rankedName(player);$("rankBadge").querySelector("span").textContent=rankedName(player)==="Unranked"?"♛":"🏅";$("tag").value="#"+(data.tag||"8PUYC8QYG");$("sync").textContent="Last API sync · "+new Date(data.generatedAt).toLocaleString("en-US")+" · "+data.battleCount+" battles";saveProgressSnapshot(data);$("status").textContent="Data synced";recentBattles=data.battles||[];recommend(player,data.battleCount);render();renderUpgradeProgress();renderBattles();renderAnalytics();populatePlanner();renderPlanner();renderHistory();}catch(e){$("status").textContent="Waiting for data";$("sync").textContent="Sync unavailable";}finally{$("load").disabled=false;$("load").innerHTML="<span>↻</span> Refresh";}}
+$("load").onclick=sync;$("filter").oninput=render;
+["rarityFilter","statusFilter","sortCards"].forEach(id=>$(id)?.addEventListener("change",render));
+document.querySelectorAll(".history-tab").forEach(btn=>btn.addEventListener("click",()=>{historyPeriod=btn.dataset.period;document.querySelectorAll(".history-tab").forEach(b=>b.classList.toggle("active",b===btn));renderHistory();}));
+loadResources();renderHistory();sync();
 document.querySelectorAll("[data-deck-slot]").forEach(select=>select.addEventListener("change",renderPlanner));
