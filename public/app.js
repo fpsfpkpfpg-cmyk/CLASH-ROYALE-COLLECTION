@@ -68,8 +68,8 @@ function renderUpgradeProgress(){
  const catalogue=cards.filter(c=>c.unlocked!==false||player?.catalogueComplete);
  const evolutionCards=catalogue.filter(c=>(Number(c.maxEvolutionLevel||0)&1)!==0||c.iconUrls?.evolutionMedium||c.iconUrls?.evolution||c.hasEvolution===true||c.evolutionAvailable===true||c.id===26000033||c.name==="Sparky");
  const evolutionOwned=evolutionCards.filter(c=>c.unlocked!==false&&(((Number(c.evolutionLevel||0)&1)!==0)||c.evolutionUnlocked===true||c.hasEvolutionUnlocked===true));
- const heroCards=catalogue.filter(c=>rarityKey(c)==="hero"||/hero/i.test(String(c.type||c.cardType||c.category||""))||c.isHero===true||c.hero===true);
- const heroesOwned=heroCards.filter(c=>c.unlocked!==false);
+ const heroCards=catalogue.filter(c=>(Number(c.maxEvolutionLevel||0)&2)!==0);
+ const heroesOwned=heroCards.filter(c=>c.unlocked!==false&&(Number(c.evolutionLevel||0)&2)!==0);
  let goldSpent=0,goldMax=0;
  catalogue.forEach(card=>{
   const rarity=rarityKey(card),start=startLevel[rarity];
