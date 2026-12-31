@@ -63,8 +63,8 @@ if (!all.length) {
       if (!response.ok) continue;
       const html = await response.text();
       const lines = pageLines(html);
-      const titleMatch = html.match(/<h1[^>]*>([\\s\\S]*?)<\\/h1>/i);
-      const title = titleMatch ? decode(titleMatch[1].replace(/<[^>]+>/g, " ")).trim() : path.split("/").pop();
+      const title = path.split("/").pop().replace(/-/g, " ");
+
       const date = lines.find(line => /20\\d{2}/.test(line) && /(January|February|March|April|May|June|July|August|September|October|November|December)/i.test(line));
       if (!date) continue;
       const yearMatch = date.match(/20\\d{2}/);
