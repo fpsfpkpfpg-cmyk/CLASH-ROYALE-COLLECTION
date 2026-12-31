@@ -72,10 +72,12 @@ jobs:
             console.warn('Battlelog indisponible : ' + battleError);
           }
           let catalog = [];
+          let supportCatalog = [];
           try {
             const response = await get('/cards');
             catalog = Array.isArray(response.items) ? response.items : Array.isArray(response) ? response : [];
-            console.log('Catalogue global récupéré : ' + catalog.length + ' cartes.');
+            supportCatalog = Array.isArray(response.supportItems) ? response.supportItems : [];
+            console.log('Catalogue global récupéré : ' + catalog.length + ' cartes + ' + supportCatalog.length + ' Tower Troops.');
           } catch (error) {
             console.warn('Catalogue global indisponible : ' + error.message);
           }
@@ -127,10 +129,12 @@ jobs:
           // Convert every card to the current unified in-game scale, where the cap is 16.
           const startLevel = { common: 1, rare: 3, epic: 6, legendary: 9, champion: 11 };
           const ownedCards = player.cards || [];
-          const catalogueSource = catalog.length ? catalog : ownedCards;
-          player.catalogueComplete = catalog.length > 0;
+          const ownedSupportCards = player.supportCards || [];
+          const fullCatalogue = catalog.concat(supportCatalog.map(card => ({ ...card, type: "towerTroop" })));
+          const catalogueSource = fullCatalogue.length ? fullCatalogue : ownedCards.concat(ownedSupportCards.map(card => ({ ...card, type: "towerTroop" })));
+          player.catalogueComplete = catalog.length > 0 && supportCatalog.length > 0;
           player.cards = catalogueSource.map(baseCard => {
-            const card = ownedCards.find(item => item.name === baseCard.name);
+            const card = ownedCards.concat(ownedSupportCards).find(item => item.name === baseCard.name);
             const rarity = String(baseCard.rarity?.name || baseCard.rarity || card?.rarity?.name || card?.rarity || "").toLowerCase();
             const apiMaxLevel = Number(card?.maxLevel);
             const apiLevel = Number(card?.level);
