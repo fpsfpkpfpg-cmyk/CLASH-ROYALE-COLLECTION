@@ -237,3 +237,47 @@ document.querySelectorAll("[data-deck-slot]").forEach(select=>select.addEventLis
 
 const balanceYear=$("balanceYear");
 if(balanceYear){balanceYear.addEventListener("change",()=>{const url="https://royaledex.com/en/balance-changes?ano="+encodeURIComponent(balanceYear.value);$("balanceFrame").src=url;$("balanceOpen").href=url;});}
+
+async function loadBalanceHistory(){
+ const host=$("balanceHistoryContent"),count=$("balanceCount");
+ if(!host)return;
+ try{
+  const response=await fetch("data/balance-history.json?"+Date.now(),{cache:"no-store"});
+  if(!response.ok)throw new Error("Balance archive unavailable ("+response.status+")");
+  const archive=await response.json();
+  const events=Array.isArray(archive.events)?archive.events:[];
+  const escBalance=value=>String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+  const render=()=>{
+   const year=$("balanceYear")?.value||"all",kind=$("balanceType")?.value||"all",query=($("balanceSearch")?.value||"").trim().toLowerCase();
+   const filtered=events.filter(event=>{
+    if(year!=="all"&&String(event.year)!==year)return false;
+    const text=(event.items||[]).join(" ").toLowerCase();
+    if(query&&!text.includes(query))return false;
+    if(kind!=="all"&&!event.items.some(line=>new RegExp("^"+kind+"\\s+\\d+","i").test(line)))return false;
+    return true;
+   });
+   count.textContent=filtered.length+" UPDATES · "+events.reduce((n,e)=>n+(e.items?.length||0),0)+" ENTRIES";
+   if(!filtered.length){host.innerHTML='<div class="balance-empty">No balance changes match these filters.</div>';return;}
+   const byYear=new Map();
+   for(const event of filtered){if(!byYear.has(event.year))byYear.set(event.year,[]);byYear.get(event.year).push(event);}
+   host.innerHTML=[...byYear.entries()].sort((a,b)=>b[0]-a[0]).map(([yr,group])=>'<div class="balance-year-group"><div class="balance-year-heading">'+yr+'</div>'+group.map(event=>{
+    let activeType="";let groups=[];let loose=[];
+    for(const line of event.items||[]){
+     const match=line.match(/^(Buff|Nerf|Rework)\\s+(\\d+)/i);
+     if(match){if(loose.length){groups.push({type:activeType||"Changes",lines:loose});loose=[];}activeType=match[1];groups.push({type:activeType,lines:[line]});}
+     else if(groups.length)groups[groups.length-1].lines.push(line);else loose.push(line);
+    }
+    if(loose.length)groups.unshift({type:"Changes",lines:loose});
+    const body=groups.map(group=>{
+     const cls=group.type.toLowerCase();
+     const lines=group.lines.filter(x=>!/^ImageLike|^ImageDislike/i.test(x));
+     return '<div class="balance-event"><div class="balance-event-head"><span class="balance-kind '+(cls==="buff"?"buff":cls==="nerf"?"nerf":cls==="rework"?"rework":"")+'">'+escBalance(group.type)+'</span></div><div class="balance-lines">'+lines.map(line=>escBalance(line)).join("<br>")+'</div></div>';
+    }).join("");
+    return '<article><div class="balance-date">'+escBalance(event.date)+'</div>'+body+'</article>';
+   }).join("")+'</div>').join("");
+  };
+  ["balanceYear","balanceType","balanceSearch"].forEach(id=>$(id)?.addEventListener(id==="balanceSearch"?"input":"change",render));
+  render();
+ }catch(error){count.textContent="ARCHIVE ERROR";host.innerHTML='<div class="balance-empty">'+String(error.message||error)+'</div>';}
+}
+loadBalanceHistory();
