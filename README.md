@@ -1,34 +1,36 @@
 # CLASH COMMAND — F2P Collection Coach
 
-A free personal Clash Royale dashboard hosted with GitHub Pages and GitHub Actions.
+A free Clash Royale player dashboard. The frontend is published with GitHub Pages; live player data is fetched through a small Express API hosted on Railway.
 
-## How it works
-- GitHub Actions calls the RoyaleAPI proxy using the key stored in GitHub Secrets.
-- The workflow retrieves the player profile, card collection, and recent battles.
-- It publishes a JSON snapshot to GitHub Pages approximately every 6 hours.
-- The dashboard is a static website; no Node/Express server is required in production.
-- Private resources (gold, gems, Wild Cards, Boost Potions, and shards) remain in the browser's local storage.
+## Architecture
+- **GitHub Pages** serves the static frontend from `public/`.
+- **Railway** runs `server.js` and exposes the live player-analysis API.
+- The browser requests `/api/player/:tag/analysis` from the Railway API when a player tag is synchronized.
+- The Clash Royale API token is stored only as a Railway service variable named `CLASH_ROYALE_API_TOKEN`. It is never shipped to the browser or GitHub Pages.
+- Player resources and progress history are stored locally in the browser.
 
-## Enable GitHub Pages
-1. Open Settings → Pages.
-2. Under Build and deployment → Source, select **GitHub Actions**.
-3. Open Settings → Secrets and variables → Actions → New repository secret.
-4. Name: `CLASH_ROYALE_API_TOKEN`; value: your Supercell API key.
-5. Open Actions → **CLASH COMMAND — sync and publish** → Run workflow.
+## Deployment
+### Frontend (GitHub Pages)
+1. Open repository Settings → Pages.
+2. Set Build and deployment source to **GitHub Actions**.
+3. Push changes to `main`, or manually run **CLASH COMMAND — deploy static site** from the Actions tab.
+4. The workflow validates `public/app.js`, copies `public/` to the Pages artifact, and deploys it.
 
-The workflow then runs automatically every 6 hours.
+### API (Railway)
+The Railway service runs `node server.js`. Required service variables:
+- `CLASH_ROYALE_API_TOKEN`: Supercell developer API key.
+- `CLASH_ROYALE_API_BASE_URL`: optional; defaults to `https://proxy.royaleapi.dev/v1`.
+- `ALLOWED_ORIGINS`: optional comma-separated browser origins. The default allows the project's GitHub Pages origins.
+
+Railway supplies `PORT` automatically. For local development, copy `.env.example` to `.env`, add your API token, then run `npm install` and `npm start`.
 
 ## Supercell API key
-1. Create a key at https://developer.clashroyale.com/
-2. Add **45.79.218.79** to the key's allowed IP addresses, as specified by RoyaleAPI for its proxy.
-3. Store the token only in the GitHub secret `CLASH_ROYALE_API_TOKEN`. Never add it to a repository file.
-
-The RoyaleAPI proxy is a third-party service that relays requests to the Supercell API.
+Create a key at https://developer.clashroyale.com/. The backend uses the RoyaleAPI proxy by default. Keep the token in Railway variables only; never commit it or put it in frontend code.
 
 ## Limitations and privacy
-- GitHub Pages with GitHub Free requires a public repository. The published website is also publicly accessible: do not put private information there. Your Clash Royale profile and collection are public game data; resource balances entered in the dashboard remain in your browser.
-- GitHub Pages serves static files and does not run Express/Node server-side.
-- The public API does not expose gold, Wild Cards, Boost Potions, or shards; these must be entered manually.
-- Recommendations are provisional and based on usage frequency and the gap to the maximum level. They do not yet calculate exact upgrade costs.
+- The website and repository are public. Do not enter secrets or private information in the site.
+- Player profile, card collection, and battle data are public game data retrieved from the API.
+- Gold, gems, Wild Cards, Boost Potions, and shards are not available through the player API and are entered manually; these values stay in the browser's local storage.
+- Recommendations are estimates based on collection levels and available usage data.
 
 Independent project, not affiliated with Supercell.
