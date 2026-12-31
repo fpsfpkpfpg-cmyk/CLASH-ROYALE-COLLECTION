@@ -3,40 +3,27 @@ import dotenv from "dotenv";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 dotenv.config();
-const app=express(); const PORT=process.env.PORT||3000;
-const __dirname=path.dirname(fileURLToPath(import.meta.url));
-app.use(express.json()); app.use(express.static(path.join(__dirname,"public")));
+const app=express(),PORT=process.env.PORT||3000;
+const root=path.dirname(fileURLToPath(import.meta.url));
 const API=(process.env.CLASH_ROYALE_API_BASE_URL||"https://proxy.royaleapi.dev/v1").replace(/\/$/,"");
-function tag(v){return String(v||"").replace(/^#/,"").toUpperCase().replace(/[^A-Z0-9]/g,"");}
-async function cr(pathname){
- const token=process.env.CLASH_ROYALE_API_TOKEN;
- if(!token) throw Object.assign(new Error("API key missing. Add CLASH_ROYALE_API_TOKEN to the server environment variables."),{status:503});
- const r=await fetch(API+pathname,{headers:{Authorization:"Bearer "+token,Accept:"application/json"}});
- const data=await r.json().catch(()=>({}));
- if(!r.ok) throw Object.assign(new Error(data.message||"Erreur API Clash Royale ("+r.status+")"),{status:r.status});
- return data;
-}
-function validateTag(v){const t=tag(v);if(!t||!/^[0289CGJLPQRUV]+$/.test(t))throw Object.assign(new Error("Invalid player tag. Check the characters and the # prefix."),{status:400});return t;}
-app.get("/api/health",(req,res)=>res.json({ok:true,configured:Boolean(process.env.CLASH_ROYALE_API_TOKEN),proxy:API.includes("royaleapi.dev")?"RoyaleAPI proxy":"Supercell API",defaultTag:process.env.DEFAULT_PLAYER_TAG||"8PUYC8QYG"}));
-app.get("/api/player/:tag",async(req,res)=>{try{const t=validateTag(req.params.tag);res.json(await cr("/players/%23"+encodeURIComponent(t)));}catch(e){res.status(e.status||500).json({error:e.message});}});
-app.get("/api/player/:tag/analysis",async(req,res)=>{
- try{
-  const t=validateTag(req.params.tag);
-  const [player,battles]=await Promise.all([cr("/players/%23"+encodeURIComponent(t)),cr("/players/%23"+encodeURIComponent(t)+"/battlelog")]);
-  const usage=new Map();let total=0;
-  for(const battle of (Array.isArray(battles)?battles:[])){
-   const own=battle.team?.[0];if(!own?.cards)continue;total++;
-   for(const c of own.cards){const key=c.name;const old=usage.get(key)||{name:key,battles:0};old.battles++;usage.set(key,old);}
-  }
-  const cards=(player.cards||[]).map(c=>{
-   const apiMaxLevel=Number(c.maxLevel),apiLevel=Number(c.level);
-   const level=Number.isFinite(apiLevel)&&Number.isFinite(apiMaxLevel)?Math.min(16,apiLevel+Math.max(0,16-apiMaxLevel)):apiLevel;
-   return {...c,apiLevel,apiMaxLevel,level,maxLevel:16,usageBattles:usage.get(c.name)?.battles||0,usageRate:total?Math.round((usage.get(c.name)?.battles||0)/total*100):0};
-  });
-  res.json({player:{...player,cards},battleCount:total,battlelogAvailable:Array.isArray(battles)});
- }catch(e){res.status(e.status||500).json({error:e.message});}
-});
+app.use(express.json({limit:"16kb"}));
+app.use((req,res,next)=>{const origin=req.headers.origin||"";const allowed=(process.env.ALLOWED_ORIGINS||"https://fpsfpkpfpg.github.io,https://fpsfpkpfpg.github.io/CLASH-ROYALE-COLLECTION").split(",");if(!origin||allowed.includes(origin)||origin.startsWith("http://localhost:")){res.setHeader("Access-Control-Allow-Origin",origin||"*");res.setHeader("Vary","Origin");res.setHeader("Access-Control-Allow-Methods","GET,OPTIONS");res.setHeader("Access-Control-Allow-Headers","Content-Type");}if(req.method==="OPTIONS")return res.sendStatus(204);next();});
+app.use(express.static(path.join(root,"public")));
+const startLevel={common:1,rare:3,epic:6,legendary:9,champion:11};
+function cleanTag(value){const t=String(value||"").trim().replace(/^#/,"").toUpperCase();if(!/^[0289PYLQGRJCUV]{3,15}$/.test(t))throw Object.assign(new Error("Invalid Clash Royale player tag."),{status:400});return t;}
+async function cr(pathname){const token=process.env.CLASH_ROYALE_API_TOKEN;if(!token)throw Object.assign(new Error("Server API token is not configured."),{status:503});const r=await fetch(API+pathname,{headers:{Authorization:"Bearer "+token,auth:token,Accept:"application/json"},signal:AbortSignal.timeout(20000)});const raw=await r.text();let data={};try{data=raw?JSON.parse(raw):{};}catch{}if(!r.ok)throw Object.assign(new Error(data.message||data.reason||("Clash Royale API returned HTTP "+r.status)),{status:r.status});return data;}
+async function buildAnalysis(input){const tag=cleanTag(input),encoded=encodeURIComponent("#"+tag);const player=await cr("/players/"+encoded);let rawBattles=[],battleError=null,catalog=[],supportCatalog=[];try{const b=await cr("/players/"+encoded+"/battlelog");rawBattles=Array.isArray(b)?b:[];}catch(e){battleError=e.message;}try{const response=await cr("/cards");catalog=Array.isArray(response.items)?response.items:Array.isArray(response)?response:[];supportCatalog=Array.isArray(response.supportItems)?response.supportItems:[];}catch(e){console.warn("Card catalogue unavailable:",e.message);}
+const usage=new Map();const battles=rawBattles.slice(0,30).map(b=>{const own=b.team?.[0]||{},enemy=b.opponent?.[0]||{};let result="unknown";if(typeof b.boatBattleWon==="boolean")result=b.boatBattleWon?"win":"loss";else if(own.trophyChange&&enemy.trophyChange&&Math.sign(own.trophyChange)!==Math.sign(enemy.trophyChange))result=own.trophyChange>0?"win":"loss";else if(Number.isFinite(own.crowns)&&Number.isFinite(enemy.crowns))result=own.crowns>enemy.crowns?"win":own.crowns<enemy.crowns?"loss":"draw";const mode=b.gameMode?.name||b.type||"Unknown";return{time:b.battleTime||"",type:b.type||"",mode,ranked:/pathOfLegend|ranked/i.test(String(b.type||"")+" "+mode),result,crowns:own.crowns??null,opponentCrowns:enemy.crowns??null,opponent:enemy.name||"Opponent",enemyDeck:(enemy.cards||[]).map(c=>c.name).filter(Boolean),deck:(own.cards||[]).map(c=>c.name).filter(Boolean)};});
+let battleCount=0;for(const b of battles){if(!b.deck.length)continue;battleCount++;for(const name of b.deck){const st=usage.get(name)||{played:0,wins:0,losses:0};st.played++;if(b.result==="win")st.wins++;if(b.result==="loss")st.losses++;usage.set(name,st);}}
+const collectionBadge=(player.badges||[]).find(b=>b.name==="CollectionLevel");player.collectionLevel=Number(player.collectionLevel)>0?Number(player.collectionLevel):Number(collectionBadge?.progress)||null;
+const owned=player.cards||[],ownedSupport=player.supportCards||[],tower=supportCatalog.map(c=>({...c,type:"towerTroop"})),towerNames=new Set(tower.map(c=>c.name)),missing=ownedSupport.filter(c=>!towerNames.has(c.name)).map(c=>({...c,type:"towerTroop"})),full=catalog.concat(tower,missing),source=full.length?full:owned.concat(ownedSupport.map(c=>({...c,type:"towerTroop"})));
+player.catalogueComplete=catalog.length>0;player.towerCatalogueComplete=supportCatalog.length>0;
+player.cards=source.map(base=>{const c=owned.concat(ownedSupport).find(x=>x.name===base.name),rarity=String(base.rarity?.name||base.rarity||c?.rarity?.name||c?.rarity||"").toLowerCase(),apiMax=Number(c?.maxLevel),apiLevel=Number(c?.level),display=Number(c?.displayLevel),level=c?(Number.isFinite(display)&&display>0?display:Number.isFinite(apiLevel)&&Number.isFinite(apiMax)?Math.min(16,apiLevel+Math.max(0,16-apiMax)):apiLevel):(startLevel[rarity]||1),stats=usage.get(base.name)||{played:0,wins:0,losses:0},decided=stats.wins+stats.losses;return{...base,...(c||{}),rarity,apiLevel:Number.isFinite(apiLevel)?apiLevel:null,apiMaxLevel:Number.isFinite(apiMax)?apiMax:null,level:Number.isFinite(level)?level:(startLevel[rarity]||1),maxLevel:16,count:Number(c?.count)||0,unlocked:Boolean(c),usageBattles:stats.played,usageRate:battleCount?Math.round(stats.played/battleCount*100):0,cardWins:stats.wins,cardLosses:stats.losses,cardWinRate:decided?Math.round(stats.wins/decided*1000)/10:null};});
+return{tag,generatedAt:new Date().toISOString(),battleCount,battles,battleError,player};}
+app.get("/api/health",(req,res)=>res.json({ok:true,configured:Boolean(process.env.CLASH_ROYALE_API_TOKEN)}));
+app.get("/api/player/:tag/analysis",async(req,res)=>{try{res.setHeader("Cache-Control","no-store");res.json(await buildAnalysis(req.params.tag));}catch(e){res.status(e.status||500).json({error:e.message});}});
+app.get("/api/player/:tag",async(req,res)=>{try{res.json(await cr("/players/"+encodeURIComponent("#"+cleanTag(req.params.tag))));}catch(e){res.status(e.status||500).json({error:e.message});}});
 app.get("/api/cards",async(req,res)=>{try{res.json(await cr("/cards"));}catch(e){res.status(e.status||500).json({error:e.message});}});
-app.get("/api/player/:tag/battlelog",async(req,res)=>{try{const t=validateTag(req.params.tag);res.json(await cr("/players/%23"+encodeURIComponent(t)+"/battlelog"));}catch(e){res.status(e.status||500).json({error:e.message});}});
-app.get("*",(req,res)=>res.sendFile(path.join(__dirname,"public","index.html")));
-app.listen(PORT,()=>console.log("CLASH COMMAND running on port "+PORT));
+app.get("/api/player/:tag/battlelog",async(req,res)=>{try{res.json(await cr("/players/"+encodeURIComponent("#"+cleanTag(req.params.tag))+"/battlelog"));}catch(e){res.status(e.status||500).json({error:e.message});}});
+app.get("*",(req,res)=>res.sendFile(path.join(root,"public","index.html")));
+app.listen(PORT,()=>console.log("CLASH COMMAND API listening on "+PORT));
