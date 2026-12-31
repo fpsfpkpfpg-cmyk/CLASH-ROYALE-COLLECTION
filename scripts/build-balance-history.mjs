@@ -55,7 +55,7 @@ if (!all.length) {
   const indexResponse = await fetch(indexUrl, { headers: { "user-agent": "Mozilla/5.0 CLASH-COMMAND balance-history" }, signal: AbortSignal.timeout(30000) });
   if (!indexResponse.ok) throw new Error("RoyaleAPI archive unavailable: HTTP " + indexResponse.status);
   const indexHtml = await indexResponse.text();
-  const paths = [...new Set([...indexHtml.matchAll(/href=["'](\\/blog\\/[a-zA-Z0-9_-]+)["']/g)].map(m => m[1]))].slice(0, 150);
+  const paths = [...new Set([...indexHtml.matchAll(/href=["'](\/blog\/[a-zA-Z0-9_-]+)["']/g)].map(m => m[1]))].slice(0, 150);
   for (const path of paths) {
     try {
       const url = "https://royaleapi.com" + path;
