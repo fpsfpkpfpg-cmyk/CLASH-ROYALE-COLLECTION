@@ -46,11 +46,11 @@ const upgradeRequirements={
 };
 const upgradeGold={2:5,3:20,4:50,5:150,6:400,7:1000,8:2000,9:4000,10:8000,11:15000,12:25000,13:40000,14:60000,15:90000,16:120000};
 function cardLevel(card){const r=rarityKey(card);return Math.max(startLevel[r]||1,Number(card?.level)||startLevel[r]||1);}
-function cardsNeeded(card){if(isTowerTroopCard(card))return 0;const rules=upgradeRequirements[rarityKey(card)];if(!rules)return 0;let total=0;for(let level=cardLevel(card)+1;level<=16;level++)total+=Number(rules.cards[level])||0;return total;}
-function goldNeeded(card){if(isTowerTroopCard(card))return 0;let total=0;for(let level=cardLevel(card)+1;level<=16;level++){let cost=Number(upgradeGold[level])||0;if(rarityKey(card)==="epic"&&level===7)cost=400;if(rarityKey(card)==="legendary"&&level===10)cost=5000;total+=cost;}return total;}
-function nextCardRequirement(card){if(isTowerTroopCard(card)||cardLevel(card)>=16)return 0;const rules=upgradeRequirements[rarityKey(card)];return rules?.cards?.[cardLevel(card)+1]??0;}
+function cardsNeeded(card){const rules=upgradeRequirements[rarityKey(card)];if(!rules)return 0;let total=0;for(let level=cardLevel(card)+1;level<=16;level++)total+=Number(rules.cards[level])||0;return total;}
+function goldNeeded(card){let total=0;for(let level=cardLevel(card)+1;level<=16;level++){let cost=Number(upgradeGold[level])||0;if(rarityKey(card)==="epic"&&level===7)cost=400;if(rarityKey(card)==="legendary"&&level===10)cost=5000;total+=cost;}return total;}
+function nextCardRequirement(card){if(cardLevel(card)>=16)return 0;const rules=upgradeRequirements[rarityKey(card)];return rules?.cards?.[cardLevel(card)+1]??0;}
 function recommend(p,battleCount){
- const usable=(p.cards||[]).filter(c=>c.unlocked!==false&&!isTowerTroopCard(c)&&cardLevel(c)<16&&Number(c.usageBattles)>0);
+ const usable=(p.cards||[]).filter(c=>c.unlocked!==false&&cardLevel(c)<16&&Number(c.usageBattles)>0);
  const ranked=usable.map(c=>{
   const decided=(Number(c.cardWins)||0)+(Number(c.cardLosses)||0),raw=decided?(Number(c.cardWins)||0)/decided*100:50;
   const conservative=(raw*decided+50*8)/(decided+8);
@@ -64,7 +64,7 @@ function renderUpgradeProgress(){
  const root=$("upgradeProgress");if(!root)return;
  const rarities=[["common","Common"],["rare","Rare"],["epic","Epic"],["legendary","Legendary"],["champion","Champion"]];
  const rows=rarities.map(([key,label])=>{
-  const all=cards.filter(c=>rarityKey(c)===key&&!isTowerTroopCard(c)),group=all.filter(c=>c.unlocked!==false);if(!all.length)return "";
+  const all=cards.filter(c=>rarityKey(c)===key),group=all.filter(c=>c.unlocked!==false);if(!all.length)return "";
   const locked=all.length-group.length;
   const maxTotal=group.reduce((sum,c)=>sum+Object.values(upgradeRequirements[key].cards).reduce((a,n)=>a+Number(n||0),0),0);
   let missingTotal=0,goldTotal=0,upgradeable=0;
@@ -78,7 +78,7 @@ function renderUpgradeProgress(){
  const heroCards=catalogue.filter(c=>(Number(c.maxEvolutionLevel||0)&2)!==0||/zappies/i.test(String(c.name||"")));
  const heroesOwned=heroCards.filter(c=>c.unlocked!==false&&(((Number(c.evolutionLevel||0)&2)!==0)||c.heroUnlocked===true||c.isHero===true));
  let goldSpent=0,goldMax=0;
- catalogue.filter(c=>!isTowerTroopCard(c)).forEach(card=>{
+ catalogue.forEach(card=>{
   const rarity=rarityKey(card),start=startLevel[rarity];if(!start)return;
   for(let level=start+1;level<=16;level++){let cost=Number(upgradeGold[level])||0;if(rarity==="epic"&&level===7)cost=400;if(rarity==="legendary"&&level===10)cost=5000;goldMax+=cost;if(card.unlocked!==false&&cardLevel(card)>=level)goldSpent+=cost;}
  });
@@ -126,7 +126,7 @@ function renderPlanner(){
  const missing=Object.entries(totals).reduce((o,[r,n])=>(o[r]=Math.max(0,n-(pool[r]||0)),o),{});
  const totalMissing=Object.values(missing).reduce((a,n)=>a+n,0),availableGold=numericValue($("gold")?.value);
  const rows=selected.map(c=>{const owned=Math.max(0,Number(c.count)||0),next=nextCardRequirement(c),nextGap=Math.max(0,next-owned),unsupported=!upgradeRequirements[rarityKey(c)];return '<div class="planner-card">'+art(c,"planner-art")+'<div><b>'+esc(c.name)+'</b><small>Level '+cardLevel(c)+' → 16 · '+(c.unlocked===false?'Not unlocked':unsupported?'Special card · verify in game':'Next: '+(nextGap?nextGap+' cards missing':'Ready'))+'</small></div><strong>'+goldNeeded(c).toLocaleString("en-US")+' gold</strong></div>';}).join("");
- root.innerHTML='<div class="planner-summary"><div><strong>'+gold.toLocaleString("en-US")+'</strong><span>Gold to max deck</span></div><div><strong>'+totalMissing.toLocaleString("en-US")+'</strong><span>Standard cards missing after Wild Cards</span></div><div><strong>'+Math.max(0,gold-availableGold).toLocaleString("en-US")+'</strong><span>Gold still needed</span></div></div><div class="planner-list">'+rows+'</div><p class="muted planner-note">Wild Cards are deducted only from matching standard rarity pools. Tower Troops and special cards are excluded from Wild Card deductions. Check the in-game upgrade screen before confirming a spend.</p>';
+ root.innerHTML='<div class="planner-summary"><div><strong>'+gold.toLocaleString("en-US")+'</strong><span>Gold to max deck</span></div><div><strong>'+totalMissing.toLocaleString("en-US")+'</strong><span>Standard cards missing after Wild Cards</span></div><div><strong>'+Math.max(0,gold-availableGold).toLocaleString("en-US")+'</strong><span>Gold still needed</span></div></div><div class="planner-list">'+rows+'</div><p class="muted planner-note">Wild Cards are deducted from the matching rarity pool, including Tower Troops. Check the in-game upgrade screen before confirming a spend. Check the in-game upgrade screen before confirming a spend.</p>';
 }
 
 let selectedCards=new Set();
@@ -137,7 +137,7 @@ function loadProgressHistory(){
 function saveProgressSnapshot(data){
  if(!data?.generatedAt||!data.player)return;
  const history=loadProgressHistory(),stamp=data.generatedAt;if(history.some(x=>x.generatedAt===stamp))return;
- const all=(data.player.cards||[]).filter(c=>!isTowerTroopCard(c)),unlocked=all.filter(c=>c.unlocked!==false);
+ const all=(data.player.cards||[]),unlocked=all.filter(c=>c.unlocked!==false);
  const maxed=unlocked.filter(c=>cardLevel(c)>=16).length;
  const missing=unlocked.reduce((sum,c)=>sum+(cardLevel(c)>=16?0:Math.max(0,cardsNeeded(c)-Math.max(0,Number(c.count)||0))),0);
  const gold=unlocked.reduce((sum,c)=>sum+goldNeeded(c),0);
@@ -197,7 +197,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("cardModal").hid
 function isTowerTroopCard(c){const t=[c.type?.name,c.type,c.cardType?.name,c.cardType,c.category?.name,c.category].map(v=>String(v||"").toLowerCase().replace(/[^a-z]/g,""));const n=String(c.name||"").toLowerCase().replace(/[^a-z]/g,"");return t.some(v=>v==="towertroop"||v==="towertroops"||v==="towerunit")||["princesstower","cannoneer","daggerduchess","royalchef"].includes(n);}
 function renderCollectionMastery(){
  const root=$("collectionMasteryContent");if(!root)return;
- const standard=cards.filter(c=>!isTowerTroopCard(c)),unlocked=standard.filter(c=>c.unlocked!==false),towers=cards.filter(isTowerTroopCard),towerOwned=towers.filter(c=>c.unlocked!==false);
+ const standard=cards,unlocked=standard.filter(c=>c.unlocked!==false),towers=cards.filter(isTowerTroopCard),towerOwned=towers.filter(c=>c.unlocked!==false);
  const maxed=unlocked.filter(c=>cardLevel(c)>=16).length,upgradeable=unlocked.filter(c=>cardLevel(c)<16&&nextCardRequirement(c)>0&&Number(c.count||0)>=nextCardRequirement(c)).length;
  const completion=unlocked.length?maxed/unlocked.length*100:0;
  const goldRemaining=unlocked.reduce((s,c)=>s+goldNeeded(c),0),gold=numericValue($("gold")?.value);
