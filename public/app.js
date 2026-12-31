@@ -234,3 +234,6 @@ $("load").onclick=sync;$("filter").oninput=render;
 document.querySelectorAll(".history-tab").forEach(btn=>btn.addEventListener("click",()=>{historyPeriod=btn.dataset.period;document.querySelectorAll(".history-tab").forEach(b=>b.classList.toggle("active",b===btn));renderHistory();}));
 loadResources();renderHistory();sync();
 document.querySelectorAll("[data-deck-slot]").forEach(select=>select.addEventListener("change",()=>{if(select.value&&[...document.querySelectorAll("[data-deck-slot]")].some(other=>other!==select&&other.value===select.value)){select.value="";}renderPlanner();renderDeckIntelligence();}));
+
+const balanceYear=$("balanceYear");
+if(balanceYear){balanceYear.addEventListener("change",()=>{const url="https://royaledex.com/en/balance-changes?ano="+encodeURIComponent(balanceYear.value);$("balanceFrame").src=url;$("balanceOpen").href=url;});}
