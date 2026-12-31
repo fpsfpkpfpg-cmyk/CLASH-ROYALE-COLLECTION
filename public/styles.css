@@ -32,3 +32,41 @@
 .win-dot{background:#57d99b}.loss-dot{background:#e87882}
 .mode-performance-foot .mode-sample{margin-left:auto;color:#8ea7c1}
 @media(max-width:560px){.mode-performance{padding:12px}.mode-title b{font-size:12px}.mode-rate{font-size:21px}}
+
+
+/* Battle analytics — clean, evenly spaced mode cards */
+.analytics-columns>section:first-child{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  align-content:start;
+  gap:12px;
+}
+.analytics-columns>section:first-child>h3{
+  grid-column:1/-1;
+  margin:0 0 3px;
+}
+.analytics-columns>section:first-child>.mode-performance{
+  min-width:0;
+  margin:0;
+  padding:15px 16px;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  min-height:112px;
+  gap:0;
+  border-color:#426487;
+  background:linear-gradient(145deg,#173654,#102641);
+  box-shadow:0 5px 14px #020b1880,inset 0 1px #ffffff0a;
+}
+.mode-performance-top{min-height:36px}
+.mode-title{gap:5px}
+.mode-title b{font-size:13px;line-height:1.35}
+.mode-title small{font-size:10px;line-height:1.3}
+.mode-rate{font-size:24px;line-height:1;flex-shrink:0}
+.mode-bar{height:6px;margin:13px 0 10px;background:#304762}
+.mode-performance-foot{gap:12px;flex-wrap:wrap;font-size:10px}
+.mode-performance-foot .mode-sample{margin-left:auto;white-space:nowrap}
+@media(max-width:650px){
+ .analytics-columns>section:first-child{grid-template-columns:1fr;gap:10px}
+ .analytics-columns>section:first-child>.mode-performance{min-height:104px;padding:13px 14px}
+}
