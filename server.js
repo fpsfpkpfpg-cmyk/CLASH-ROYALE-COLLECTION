@@ -7,7 +7,7 @@ const app=express(),PORT=process.env.PORT||3000;
 const root=path.dirname(fileURLToPath(import.meta.url));
 const API=(process.env.CLASH_ROYALE_API_BASE_URL||"https://proxy.royaleapi.dev/v1").replace(/\/$/,"");
 app.use(express.json({limit:"16kb"}));
-app.use((req,res,next)=>{const origin=req.headers.origin||"";const allowed=(process.env.ALLOWED_ORIGINS||"https://fpsfpkpfpg.github.io,https://fpsfpkpfpg.github.io/CLASH-ROYALE-COLLECTION").split(",");if(!origin||allowed.includes(origin)||origin.startsWith("http://localhost:")){res.setHeader("Access-Control-Allow-Origin",origin||"*");res.setHeader("Vary","Origin");res.setHeader("Access-Control-Allow-Methods","GET,OPTIONS");res.setHeader("Access-Control-Allow-Headers","Content-Type");}if(req.method==="OPTIONS")return res.sendStatus(204);next();});
+app.use((req,res,next)=>{const origin=req.headers.origin||"";const allowed=(process.env.ALLOWED_ORIGINS||"https://fpsfpkpfpg.github.io,https://fpsfpkpfpg-cmyk.github.io").split(",").map(value=>value.trim()).filter(Boolean);if(!origin||allowed.includes(origin)||origin.startsWith("http://localhost:")){res.setHeader("Access-Control-Allow-Origin",origin||"*");res.setHeader("Vary","Origin");res.setHeader("Access-Control-Allow-Methods","GET,OPTIONS");res.setHeader("Access-Control-Allow-Headers","Content-Type");}if(req.method==="OPTIONS")return res.sendStatus(204);next();});
 app.use(express.static(path.join(root,"public")));
 const startLevel={common:1,rare:3,epic:6,legendary:9,champion:11};
 function cleanTag(value){const t=String(value||"").trim().replace(/^#/,"").toUpperCase();if(!/^[0289PYLQGRJCUV]{3,15}$/.test(t))throw Object.assign(new Error("Invalid Clash Royale player tag."),{status:400});return t;}
