@@ -65,7 +65,30 @@ function renderUpgradeProgress(){
   const collected=Math.max(0,maxTotal-missingTotal),percent=maxTotal?Math.min(100,collected/maxTotal*100):100,shown=percent.toFixed(2).replace(/\\.?0+$/,"");
   return '<div class="upgrade-row"><div class="upgrade-rarity">'+label+'<small>'+group.length+' cards</small></div><div class="upgrade-progress"><span class="upgrade-percent">'+shown+'%</span><div class="upgrade-track" role="progressbar" aria-valuenow="'+shown+'" aria-valuemin="0" aria-valuemax="100" aria-label="'+label+' progress to max level"><div class="upgrade-fill" style="width:'+percent.toFixed(2)+'%"></div></div></div><div class="upgrade-value">'+goldTotal.toLocaleString("en-US")+'<small>Gold to max</small></div><div class="upgrade-value upgrade-missing">'+missingTotal.toLocaleString("en-US")+'<small>Missing · '+collected.toLocaleString("en-US")+' progress / '+maxTotal.toLocaleString("en-US")+' total · '+upgradeable+' ready</small></div></div>';
  }).join("");
- root.innerHTML=(rows||'<div class="upgrade-empty">No cards found in your collection yet.</div>')+(player?.catalogueComplete?'':'<p class="muted data-warning">Global card catalogue unavailable: totals are limited to cards returned by your player profile.</p>');
+ const catalogue=cards.filter(c=>c.unlocked!==false||player?.catalogueComplete);
+ const evolutionCards=catalogue.filter(c=>c.iconUrls?.evolutionMedium||c.iconUrls?.evolution||c.hasEvolution===true||c.evolutionAvailable===true);
+ const evolutionOwned=evolutionCards.filter(c=>c.unlocked!==false&&(Number(c.evolutionLevel)>0||c.evolutionUnlocked===true||c.hasEvolutionUnlocked===true));
+ const heroCards=catalogue.filter(c=>/hero/i.test(String(c.type||c.cardType||c.category||""))||c.isHero===true||c.hero===true);
+ const heroesOwned=heroCards.filter(c=>c.unlocked!==false);
+ let goldSpent=0,goldMax=0;
+ catalogue.forEach(card=>{
+  const rarity=rarityKey(card),start=startLevel[rarity];
+  if(!start)return;
+  for(let level=start+1;level<=16;level++){
+   let cost=Number(upgradeGold[level])||0;
+   if(rarity==="epic"&&level===7)cost=400;
+   if(rarity==="legendary"&&level===10)cost=5000;
+   goldMax+=cost;
+   if(card.unlocked!==false&&cardLevel(card)>=level)goldSpent+=cost;
+  }
+ });
+ const metric=(label,owned,total,detail,color)=>{const pct=total?Math.min(100,owned/total*100):0,shown=pct.toFixed(1).replace(/\\.0$/,"");return '<div class="global-progress-row"><div class="global-progress-top"><b>'+label+'</b><strong>'+shown+'%</strong></div><div class="upgrade-track"><div class="upgrade-fill '+color+'" style="width:'+pct.toFixed(2)+'%"></div></div><small>'+detail+'</small></div>';};
+ const globalMetrics='<div class="global-progress"><div class="global-progress-heading">GLOBAL COLLECTION PROGRESS</div>'+
+  metric("Evolutions",evolutionOwned.length,evolutionCards.length,evolutionCards.length?evolutionOwned.length+" / "+evolutionCards.length+" unlocked":"Evolution availability not provided by catalogue","evolution-fill")+
+  metric("Heroes",heroesOwned.length,heroCards.length,heroCards.length?heroesOwned.length+" / "+heroCards.length+" unlocked":"Hero category not identified in catalogue","hero-fill")+
+  metric("Gold spent",goldSpent,goldMax,goldSpent.toLocaleString("en-US")+" / "+goldMax.toLocaleString("en-US")+" estimated upgrade gold invested","gold-fill")+
+  '</div>';
+ root.innerHTML=(rows||'<div class="upgrade-empty">No cards found in your collection yet.</div>')+globalMetrics+(player?.catalogueComplete?'':'<p class="muted data-warning">Global card catalogue unavailable: totals are limited to cards returned by your player profile.</p>');
 }
 function renderAnalytics(){
  const root=$("battleAnalytics");if(!root)return;
