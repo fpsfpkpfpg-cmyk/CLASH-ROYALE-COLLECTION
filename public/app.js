@@ -17,7 +17,7 @@ function rankedName(p){
 function rankedImage(p){
  const n=Number(p.currentPathOfLegendSeasonResult?.leagueNumber);
  const images={1:"master-1",2:"master-2",3:"master-3",4:"champion",5:"grand-champion",6:"royal-champion",7:"ultimate-champion"};
- return "assets/rank-"+(images[n]||"champion")+".svg?v=20261231-rank";
+ return "assets/rank-"+(images[n]||"unranked")+".svg?v=20261231-rank";
 }
 function parseBattleDate(s){
  const m=/^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})/.exec(s||"");
