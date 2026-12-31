@@ -154,7 +154,19 @@ body.modal-open{overflow:hidden}
 .history-tabs{display:flex;gap:5px;padding:4px;background:#091a35;border-radius:9px}.history-tab{border:0;border-radius:7px;background:transparent;color:#aabed8;padding:8px 11px;font:800 10px 'Nunito';cursor:pointer}.history-tab.active{background:linear-gradient(#56b4ff,#2182d7);color:white}.history-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}.history-stat{display:flex;flex-direction:column;gap:5px;padding:12px;background:#0d223c;border:1px solid #385b7e;border-radius:10px}.history-stat>span{font-size:10px;color:#a9bdd5}.history-stat strong{font:22px 'Lilita One';color:var(--gold)}.history-stat small{font-size:9px}.history-stat .positive{color:#7de0aa}.history-stat .negative{color:#ff9b8c}.history-stat .neutral{color:#9eb4cc}.history-note{font-size:10px;margin:12px 0 0}.collection-controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:12px 0}.collection-controls label{display:flex;flex-direction:column;gap:5px;color:#a9bdd5;font-size:10px}.collection-controls select{width:100%;background:#0a1a30;border:1px solid #52769a;border-radius:8px;padding:9px;color:#fff8e9;font:700 11px 'Nunito'}.selection-summary{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 12px;padding:10px 12px;border:1px solid #52769a;border-radius:9px;background:#0d223c;font-size:10px;color:#c5d8ec}.selection-summary strong{color:#ffe08a}.selection-summary span{color:#a9bdd5}.clear-selection{margin-left:auto;border:1px solid #7895b4;border-radius:7px;padding:6px 9px;background:#173654;color:#fff;font:800 10px 'Nunito';cursor:pointer}.card-collection-item{display:flex;align-items:center;gap:5px;min-width:0}.card-collection-item .cardrow{flex:1;min-width:0}.card-select{display:grid;place-items:center;flex:0 0 18px}.card-select input{width:14px;height:14px;accent-color:#e9bd57;cursor:pointer;padding:0}
 @media(max-width:700px){.history-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.collection-controls{grid-template-columns:1fr 1fr}.history-panel .sectionhead{align-items:flex-start}}@media(max-width:480px){.collection-controls{grid-template-columns:1fr}.history-tabs{width:100%}.history-tab{flex:1}}
 </style>
-</head>
+<style>
+/* NEW FEATURES A/B/C — additions are intentionally highlighted in red */
+.new-feature{border:2px solid #ff525d!important;box-shadow:0 0 0 2px #ff525d22,0 12px 30px #030b18a8!important;position:relative}
+.new-feature .new-tag{display:inline-flex;align-items:center;gap:5px;background:#d92738;color:#fff;border:1px solid #ff9aa1;border-radius:6px;padding:5px 9px;font:900 9px 'Nunito';letter-spacing:1px}
+.new-feature .section-kicker{color:#ff737d!important}.new-feature .new-accent{color:#ff737d!important}
+.new-feature-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.new-feature-card{background:#10233e;border:1px solid #a93c4a;border-radius:10px;padding:14px;min-width:0}
+.new-feature-card strong{display:block;color:#fff;font:26px 'Lilita One';margin:5px 0}.new-feature-card small{color:#c4cfe0;font-size:10px}
+.new-feature-list{display:grid;gap:8px;margin-top:12px}.new-feature-row{display:flex;justify-content:space-between;gap:10px;padding:9px 11px;background:#0b1c34;border:1px solid #743340;border-radius:8px;font-size:11px}
+.new-feature-row b{color:#ff9aa1}.new-feature-note{font-size:10px;color:#b6c8df;margin:12px 0 0}
+.new-feature-bar{height:9px;background:#341d2b;border:1px solid #a43d4a;border-radius:99px;overflow:hidden;margin-top:7px}.new-feature-bar span{display:block;height:100%;background:linear-gradient(90deg,#ff394c,#ff9299)}
+@media(max-width:700px){.new-feature-grid{grid-template-columns:1fr}}
+</style></head>
 <body>
 <div class="page-glow"></div>
 <header class="topbar">
@@ -194,6 +206,8 @@ body.modal-open{overflow:hidden}
   <div class="sectionhead"><div><div class="section-kicker">⚔ BATTLE INTELLIGENCE</div><h2>Battle Analytics</h2><p class="section-desc">Deck, card and game-mode performance from your recent battle log.</p></div><span class="pill">RECENT SAMPLE</span></div>
   <div id="battleAnalytics"><div class="empty">Sync your account to analyze recent battles.</div></div>
 </section>
+
+<section class="panel new-feature" id="matchupDashboard"><div class="sectionhead"><div><div class="section-kicker">C · MATCHUP DASHBOARD</div><h2>Matchup Intelligence</h2><p class="section-desc">Which opponent cards appear most often, and your results against them.</p></div><span class="new-tag">NEW · RED</span></div><div id="matchupDashboardContent"><p class="muted">Sync battle history to analyze matchups.</p></div></section>
 <section class="panel history-panel">
  <div class="sectionhead"><div><div class="section-kicker">◷ ACCOUNT TIMELINE</div><h2>Progress History</h2><p class="section-desc">Track how your collection and upgrade requirements change over time.</p></div><div class="history-tabs"><button class="history-tab" data-period="7">7 days</button><button class="history-tab active" data-period="30">30 days</button><button class="history-tab" data-period="all">All time</button></div></div>
  <div id="progressHistory"><p class="muted">History starts with each new published account sync.</p></div>
@@ -202,6 +216,8 @@ body.modal-open{overflow:hidden}
   <div class="sectionhead"><div><div class="section-kicker"><span>✦</span> THE KING’S ADVICE</div><h2>Recommended upgrades</h2><p class="section-desc">Cards worth investing your next resources in.</p></div><span class="pill"><span class="pill-dot"></span> COLLECTION ANALYSIS</span></div>
   <div id="recommendations" class="recommendations"><div class="empty">Sync your account to calculate your upgrade priorities.</div></div>
 </section>
+
+<section class="panel new-feature" id="collectionMastery"><div class="sectionhead"><div><div class="section-kicker">A · COLLECTION MASTERY</div><h2>Collection Mastery</h2><p class="section-desc">New global completion score, Tower Troops and upgrade efficiency.</p></div><span class="new-tag">NEW · RED</span></div><div id="collectionMasteryContent"><p class="muted">Sync your account to calculate collection mastery.</p></div></section>
 <section class="panel collection-resources-panel">
   <div class="sectionhead"><div><div class="section-kicker"><span>✦</span> COLLECTION</div><h2>Collection resources</h2><p class="section-desc">Your main resources, all in one place.</p></div><span class="pill pill-elixir">PROGRESSION</span></div>
   <p class="muted resource-note">Gold and gems are not provided by the public API. Enter your balances; they will be saved on this device.</p>
@@ -226,6 +242,8 @@ body.modal-open{overflow:hidden}
   </div>
   <div id="plannerResults"><p class="muted">Choose cards above to calculate the resources required for your deck.</p></div>
 </section>
+
+<section class="panel new-feature" id="deckIntelligence"><div class="sectionhead"><div><div class="section-kicker">B · DECK INTELLIGENCE</div><h2>Deck Intelligence</h2><p class="section-desc">Live analysis of the eight selected cards: elixir, levels and composition.</p></div><span class="new-tag">NEW · RED</span></div><div id="deckIntelligenceContent"><p class="muted">Choose cards in Upgrade Planner to analyze your deck.</p></div></section>
 <section class="panel resources-panel"><div class="sectionhead"><div><div class="section-kicker"><span>✦</span> MAGIC ITEMS</div><h2>Magic item inventory</h2><p class="section-desc">Track your Wild Cards, Boost Potions, and special resources.</p></div><span class="pill pill-elixir"><span class="elixir-gem"></span> F2P INVENTORY</span></div>
 <p class="muted resource-note">These private balances are not provided by the public API. Your values are stored only in your browser.</p>
 <div class="resources" id="resources">
@@ -263,4 +281,4 @@ body.modal-open{overflow:hidden}
  </div>
 </div>
 <footer><div class="footer-mark">♛</div><b>CLASH COMMAND</b><span>An independent project, not affiliated with Supercell.</span><span>Built to help you progress without spending.</span></footer>
-</main><script src="./app.js?v=20261231-global-progress-1"></script></body></html>
+</main><script src="./app.js?v=20261231-abc-red-1"></script></body></html>
