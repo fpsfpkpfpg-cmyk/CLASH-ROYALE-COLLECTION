@@ -127,7 +127,7 @@ function renderPlanner(){
  const missing=Object.entries(totals).reduce((o,[r,n])=>(o[r]=Math.max(0,n-(pool[r]||0)),o),{});
  const totalMissing=Object.values(missing).reduce((a,n)=>a+n,0),availableGold=numericValue($("gold")?.value);
  const rows=selected.map(c=>{const owned=Math.max(0,Number(c.count)||0),next=nextCardRequirement(c),nextGap=Math.max(0,next-owned),unsupported=!upgradeRequirements[rarityKey(c)];return '<div class="planner-card">'+art(c,"planner-art")+'<div><b>'+esc(c.name)+'</b><small>Level '+cardLevel(c)+' → 16 · '+(c.unlocked===false?'Not unlocked':unsupported?'Special card · verify in game':'Next: '+(nextGap?nextGap+' cards missing':'Ready'))+'</small></div><strong>'+goldNeeded(c).toLocaleString("en-US")+' gold</strong></div>';}).join("");
- root.innerHTML='<div class="planner-summary"><div><strong>'+gold.toLocaleString("en-US")+'</strong><span>Gold to max deck</span></div><div><strong>'+totalMissing.toLocaleString("en-US")+'</strong><span>Standard cards missing after Wild Cards</span></div><div><strong>'+Math.max(0,gold-availableGold).toLocaleString("en-US")+'</strong><span>Gold still needed</span></div></div><div class="planner-list">'+rows+'</div><p class="muted planner-note">Wild Cards are deducted from the matching rarity pool, including Tower Troops. Check the in-game upgrade screen before confirming a spend. Check the in-game upgrade screen before confirming a spend.</p>';
+ root.innerHTML='<div class="planner-summary"><div><strong>'+gold.toLocaleString("en-US")+'</strong><span>Gold to max deck</span></div><div><strong>'+totalMissing.toLocaleString("en-US")+'</strong><span>Standard cards missing after Wild Cards</span></div><div><strong>'+Math.max(0,gold-availableGold).toLocaleString("en-US")+'</strong><span>Gold still needed</span></div></div><div class="planner-list">'+rows+'</div><p class="muted planner-note">Wild Cards are deducted from the matching rarity pool, including Tower Troops. Check the in-game upgrade screen before confirming a spend.</p>';
 }
 
 let selectedCards=new Set();
@@ -164,7 +164,7 @@ function render(){
   const level=cardLevel(c),locked=c.unlocked===false,ready=!locked&&level<16&&nextCardRequirement(c)>0&&Number(c.count||0)>=nextCardRequirement(c);
   return c.name.toLowerCase().includes(q)&&(rarityFilter==="all"||rarityKey(c)===rarityFilter)&&(statusFilter==="all"||(statusFilter==="locked"&&locked)||(statusFilter==="maxed"&&level>=16)||(statusFilter==="upgradeable"&&ready)||(statusFilter==="not-ready"&&!locked&&level<16&&!ready));
  }).sort((a,b)=>sortMode==="name"?a.name.localeCompare(b.name):sortMode==="level"?cardLevel(b)-cardLevel(a):sortMode==="upgrade"?goldNeeded(a)-goldNeeded(b):sortMode==="missing"?cardsNeeded(a)-Math.max(0,Number(a.count)||0)-(cardsNeeded(b)-Math.max(0,Number(b.count)||0)):0);
- const isTowerTroop=c=>{const type=[c.type?.name,c.type,c.cardType?.name,c.cardType,c.category?.name,c.category].map(v=>String(v||"").toLowerCase().replace(/[^a-z]/g,""));const name=String(c.name||"").toLowerCase().replace(/[^a-z]/g,"");return type.some(v=>v==="towertroop"||v==="towertroops"||v==="towerunit")||["princesstower","cannoneer","daggerduchess","royalchef"].includes(name);};
+ const isTowerTroop=isTowerTroopCard;
  const renderRows=group=>group.map(c=>{
   const level=cardLevel(c),maxed=level>=16,locked=c.unlocked===false,needed=nextCardRequirement(c),owned=Math.max(0,Number(c.count)||0),upgradeable=!locked&&!maxed&&needed>0&&owned>=needed;
   const levelLabel=maxed?'MAX':locked?'LOCKED':level;
