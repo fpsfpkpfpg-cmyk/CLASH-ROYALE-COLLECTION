@@ -48,39 +48,39 @@ const upgradeGold={2:5,3:20,4:50,5:150,6:400,7:1000,8:2000,9:4000,10:8000,11:150
 function cardLevel(card){const r=rarityKey(card);return Math.max(startLevel[r]||1,Number(card?.level)||startLevel[r]||1);}
 function cardsNeeded(card){const rules=upgradeRequirements[rarityKey(card)];if(!rules)return 0;let total=0;for(let level=cardLevel(card)+1;level<=16;level++)total+=Number(rules.cards[level])||0;return total;}
 function goldNeeded(card){let total=0;for(let level=cardLevel(card)+1;level<=16;level++){let cost=Number(upgradeGold[level])||0;if(rarityKey(card)==="epic"&&level===7)cost=400;if(rarityKey(card)==="legendary"&&level===10)cost=5000;total+=cost;}return total;}
-function nextCardRequirement(card){const rules=upgradeRequirements[rarityKey(card)];return rules?.cards?.[cardLevel(card)+1]||0;}
+function nextCardRequirement(card){if(cardLevel(card)>=16)return 0;const rules=upgradeRequirements[rarityKey(card)];return rules?.cards?.[cardLevel(card)+1]??0;}
 function recommend(p,battleCount){
- const usable=(p.cards||[]).filter(c=>c.unlocked!==false&&(c.level||1)<16&&c.usageBattles>0);
- const ranked=usable.map(c=>{const gap=16-cardLevel(c),win=c.cardWinRate??50,sample=Math.min(1,(c.usageBattles||0)/5);const score=Math.round((c.usageRate||0)*.35+win*.45*sample+Math.min(gap,5)*4+50*.45*(1-sample));return {...c,score:Math.min(100,score)};}).sort((a,b)=>b.score-a.score).slice(0,6);
- $("recommendations").innerHTML=ranked.length?ranked.map((c,i)=>'<article class="rec"><div class="rec-top">'+art(c,"rec-art")+'<div><div class="score">PRIORITY '+(i+1)+' · '+c.score+'/100</div><h3>'+esc(c.name)+'</h3><b>Level '+cardLevel(c)+' / 16</b></div></div><p>Used in '+c.usageBattles+' of '+battleCount+' recent battles ('+c.usageRate+'%). Card win rate: '+(c.cardWinRate===null?'insufficient data':c.cardWinRate+'%')+' from '+((c.cardWins||0)+(c.cardLosses||0))+' decided battles.</p><small>Priority combines recent usage, observed win rate and remaining upgrade levels. Small samples are weighted cautiously.</small></article>').join(""):'<div class="empty">Not enough recent battle data to calculate card priorities.</div>';
+ const usable=(p.cards||[]).filter(c=>c.unlocked!==false&&!isTowerTroopCard(c)&&cardLevel(c)<16&&Number(c.usageBattles)>0);
+ const ranked=usable.map(c=>{
+  const decided=(Number(c.cardWins)||0)+(Number(c.cardLosses)||0),raw=decided?(Number(c.cardWins)||0)/decided*100:50;
+  const conservative=(raw*decided+50*8)/(decided+8);
+  const score=Math.round((Number(c.usageRate)||0)*.25+conservative*.45+Math.min(16-cardLevel(c),5)*6+20);
+  return {...c,score,decided};
+ }).sort((a,b)=>b.score-a.score).slice(0,6);
+ $("recommendations").innerHTML=ranked.length?ranked.map((c,i)=>'<article class="rec"><div class="rec-top">'+art(c,"rec-art")+'<div><div class="score">PRIORITY '+(i+1)+' · '+c.score+'/100</div><h3>'+esc(c.name)+'</h3><b>Level '+cardLevel(c)+' / 16</b></div></div><p>Used in '+c.usageBattles+' of '+battleCount+' recent battles ('+c.usageRate+'%). Observed win rate: '+(c.decided?((Number(c.cardWins)||0)/c.decided*100).toFixed(1)+'%':'not enough data')+' · '+c.decided+' decided matches.</p><small>Priority uses recent usage, a win rate cautiously adjusted toward 50% for small samples, and remaining upgrade levels. It is a planning aid, not a deck-strength prediction.</small></article>').join(""):'<div class="empty">Not enough recent battle data to calculate card priorities.</div>';
 }
+
 function renderUpgradeProgress(){
  const root=$("upgradeProgress");if(!root)return;
  const rarities=[["common","Common"],["rare","Rare"],["epic","Epic"],["legendary","Legendary"],["champion","Champion"]];
  const rows=rarities.map(([key,label])=>{
-  const group=cards.filter(c=>rarityKey(c)===key);if(!group.length)return "";
+  const all=cards.filter(c=>rarityKey(c)===key&&!isTowerTroopCard(c)),group=all.filter(c=>c.unlocked!==false);if(!all.length)return "";
+  const locked=all.length-group.length;
   const maxTotal=group.reduce((sum,c)=>sum+Object.values(upgradeRequirements[key].cards).reduce((a,n)=>a+Number(n||0),0),0);
   let missingTotal=0,goldTotal=0,upgradeable=0;
-  group.forEach(card=>{if(cardLevel(card)>=16)return;const required=cardsNeeded(card),owned=Math.max(0,Number(card.count)||0);missingTotal+=Math.max(0,required-owned);goldTotal+=goldNeeded(card);if(owned>=nextCardRequirement(card))upgradeable++;});
-  const collected=Math.max(0,maxTotal-missingTotal),percent=maxTotal?Math.min(100,collected/maxTotal*100):100,shown=percent.toFixed(2).replace(/\\.?0+$/,"");
-  return '<div class="upgrade-row"><div class="upgrade-rarity">'+label+'<small>'+group.length+' cards</small></div><div class="upgrade-progress"><span class="upgrade-percent">'+shown+'%</span><div class="upgrade-track" role="progressbar" aria-valuenow="'+shown+'" aria-valuemin="0" aria-valuemax="100" aria-label="'+label+' progress to max level"><div class="upgrade-fill" style="width:'+percent.toFixed(2)+'%"></div></div></div><div class="upgrade-value">'+goldTotal.toLocaleString("en-US")+'<small>Gold to max</small></div><div class="upgrade-value upgrade-missing">'+missingTotal.toLocaleString("en-US")+'<small>Missing · '+collected.toLocaleString("en-US")+' progress / '+maxTotal.toLocaleString("en-US")+' total · '+upgradeable+' ready</small></div></div>';
+  group.forEach(card=>{if(cardLevel(card)>=16)return;const required=cardsNeeded(card),owned=Math.max(0,Number(card.count)||0);missingTotal+=Math.max(0,required-owned);goldTotal+=goldNeeded(card);const next=nextCardRequirement(card);if(next>0&&owned>=next)upgradeable++;});
+  const collected=Math.max(0,maxTotal-missingTotal),percent=maxTotal?Math.min(100,collected/maxTotal*100):0,shown=percent.toFixed(2).replace(/\\.?0+$/,"");
+  return '<div class="upgrade-row"><div class="upgrade-rarity">'+label+'<small>'+group.length+' unlocked'+(locked?' · '+locked+' locked':'')+'</small></div><div class="upgrade-progress"><span class="upgrade-percent">'+shown+'%</span><div class="upgrade-track" role="progressbar" aria-valuenow="'+shown+'" aria-valuemin="0" aria-valuemax="100" aria-label="'+label+' progress to max"><div class="upgrade-fill" style="width:'+percent.toFixed(2)+'%"></div></div></div><div class="upgrade-value">'+goldTotal.toLocaleString("en-US")+'<small>Gold to max</small></div><div class="upgrade-value upgrade-missing">'+missingTotal.toLocaleString("en-US")+'<small>Missing · '+collected.toLocaleString("en-US")+' / '+maxTotal.toLocaleString("en-US")+' copies · '+upgradeable+' ready</small></div></div>';
  }).join("");
  const catalogue=cards.filter(c=>c.unlocked!==false||player?.catalogueComplete);
  const evolutionCards=catalogue.filter(c=>(Number(c.maxEvolutionLevel||0)&1)!==0||c.iconUrls?.evolutionMedium||c.iconUrls?.evolution||c.hasEvolution===true||c.evolutionAvailable===true||c.id===26000033||c.name==="Sparky");
  const evolutionOwned=evolutionCards.filter(c=>c.unlocked!==false&&(((Number(c.evolutionLevel||0)&1)!==0)||c.evolutionUnlocked===true||c.hasEvolutionUnlocked===true));
  const heroCards=catalogue.filter(c=>(Number(c.maxEvolutionLevel||0)&2)!==0||/zappies/i.test(String(c.name||"")));
- const heroesOwned=heroCards.filter(c=>c.unlocked!==false&&(Number(c.evolutionLevel||0)&2)!==0);
+ const heroesOwned=heroCards.filter(c=>c.unlocked!==false&&(((Number(c.evolutionLevel||0)&2)!==0)||c.heroUnlocked===true||c.isHero===true));
  let goldSpent=0,goldMax=0;
- catalogue.forEach(card=>{
-  const rarity=rarityKey(card),start=startLevel[rarity];
-  if(!start)return;
-  for(let level=start+1;level<=16;level++){
-   let cost=Number(upgradeGold[level])||0;
-   if(rarity==="epic"&&level===7)cost=400;
-   if(rarity==="legendary"&&level===10)cost=5000;
-   goldMax+=cost;
-   if(card.unlocked!==false&&cardLevel(card)>=level)goldSpent+=cost;
-  }
+ catalogue.filter(c=>!isTowerTroopCard(c)).forEach(card=>{
+  const rarity=rarityKey(card),start=startLevel[rarity];if(!start)return;
+  for(let level=start+1;level<=16;level++){let cost=Number(upgradeGold[level])||0;if(rarity==="epic"&&level===7)cost=400;if(rarity==="legendary"&&level===10)cost=5000;goldMax+=cost;if(card.unlocked!==false&&cardLevel(card)>=level)goldSpent+=cost;}
  });
  const metric=(label,owned,total,detail,color)=>{const pct=total?Math.min(100,owned/total*100):0,shown=pct.toFixed(1).replace(/\\.0$/,"");return '<div class="global-progress-row"><div class="global-progress-top"><b>'+label+'</b><strong>'+shown+'%</strong></div><div class="upgrade-track"><div class="upgrade-fill '+color+'" style="width:'+pct.toFixed(2)+'%"></div></div><small>'+detail+'</small></div>';};
  const globalMetrics='<div class="global-progress"><div class="global-progress-heading">GLOBAL COLLECTION PROGRESS</div>'+
@@ -89,22 +89,24 @@ function renderUpgradeProgress(){
   metric("Gold spent",goldSpent,goldMax,goldSpent.toLocaleString("en-US")+" / "+goldMax.toLocaleString("en-US")+" estimated upgrade gold invested","gold-fill")+
   '</div>';
  root.innerHTML=(rows||'<div class="upgrade-empty">No cards found in your collection yet.</div>')+globalMetrics+(player?.catalogueComplete?'':'<p class="muted data-warning">Global card catalogue unavailable: totals are limited to cards returned by your player profile.</p>');
+ if(player?.towerCatalogueComplete===false)root.innerHTML+='<p class="muted data-warning">Tower Troop catalogue is incomplete in the API response; its total may be partial.</p>';
 }
+
 function renderAnalytics(){
  const root=$("battleAnalytics");if(!root)return;
- const decided=recentBattles.filter(b=>b.result==="win"||b.result==="loss");
- const wins=decided.filter(b=>b.result==="win").length;
+ const decided=recentBattles.filter(b=>b.result==="win"||b.result==="loss"),wins=decided.filter(b=>b.result==="win").length;
  const modeMap=new Map(),deckMap=new Map(),cardMap=new Map();
  recentBattles.forEach(b=>{
   const mode=b.mode||"Unknown",m=modeMap.get(mode)||{games:0,wins:0,losses:0};m.games++;if(b.result==="win")m.wins++;if(b.result==="loss")m.losses++;modeMap.set(mode,m);
   const deck=(b.deck||[]).slice().sort().join("|");if(deck){const d=deckMap.get(deck)||{cards:b.deck,games:0,wins:0,losses:0};d.games++;if(b.result==="win")d.wins++;if(b.result==="loss")d.losses++;deckMap.set(deck,d);}
   (b.deck||[]).forEach(name=>{const c=cardMap.get(name)||{games:0,wins:0,losses:0};c.games++;if(b.result==="win")c.wins++;if(b.result==="loss")c.losses++;cardMap.set(name,c);});
  });
- const modeRows=[...modeMap.entries()].sort((a,b)=>b[1].games-a[1].games).map(([name,s])=>'<div class="analytics-row"><b>'+esc(name)+'</b><span>'+s.games+' games</span><strong>'+(s.wins+s.losses?(s.wins/(s.wins+s.losses)*100).toFixed(1)+'%':'—')+'</strong></div>').join("");
- const deckRows=[...deckMap.values()].filter(d=>d.wins+d.losses>0).sort((a,b)=>(b.wins/(b.wins+b.losses))-(a.wins/(a.wins+a.losses))||b.games-a.games).slice(0,6).map(d=>'<div class="analytics-row deck-row"><div><b>'+d.cards.map(esc).join(' · ')+'</b><small>'+d.games+' matches</small></div><strong>'+(d.wins/(d.wins+d.losses)*100).toFixed(1)+'%</strong><span>'+d.wins+'W / '+d.losses+'L</span></div>').join("");
- const cardRows=[...cardMap.entries()].filter(([,s])=>s.wins+s.losses>0).sort((a,b)=>b[1].games-a[1].games).slice(0,8).map(([name,s])=>'<div class="analytics-row"><b>'+esc(name)+'</b><span>'+s.games+' uses</span><strong>'+(s.wins/(s.wins+s.losses)*100).toFixed(1)+'%</strong></div>').join("");
- root.innerHTML='<div class="analytics-summary"><div><strong>'+recentBattles.length+'</strong><span>recent battles</span></div><div><strong>'+(decided.length?(wins/decided.length*100).toFixed(1)+'%':'—')+'</strong><span>decided win rate</span></div><div><strong>'+modeMap.size+'</strong><span>game modes</span></div></div><div class="analytics-columns"><section><h3>Performance by mode</h3>'+(modeRows||'<p class="muted">No mode data.</p>')+'</section><section><h3>Best-performing decks</h3>'+(deckRows||'<p class="muted">No repeated deck data yet.</p>')+'</section><section><h3>Card performance</h3>'+(cardRows||'<p class="muted">No card results available.</p>')+'</section></div><p class="muted analytics-note">Based on the recent battle log returned by the API, not lifetime statistics. Win rates exclude draws and battles with unknown outcomes.</p>';
+ const modeRows=[...modeMap.entries()].sort((a,b)=>b[1].games-a[1].games).map(([name,s])=>'<div class="analytics-row"><b>'+esc(name)+'</b><span>'+s.games+' games · '+(s.wins+s.losses)+' decided</span><strong>'+(s.wins+s.losses?(s.wins/(s.wins+s.losses)*100).toFixed(1)+'%':'—')+'</strong></div>').join("");
+ const deckRows=[...deckMap.values()].filter(d=>d.wins+d.losses>=3).sort((a,b)=>(b.wins/(b.wins+b.losses))-(a.wins/(a.wins+a.losses))||b.games-a.games).slice(0,6).map(d=>'<div class="analytics-row deck-row"><div><b>'+d.cards.map(esc).join(' · ')+'</b><small>'+d.games+' matches · '+(d.wins+d.losses)+' decided</small></div><strong>'+(d.wins/(d.wins+d.losses)*100).toFixed(1)+'%</strong><span>'+d.wins+'W / '+d.losses+'L</span></div>').join("");
+ const cardRows=[...cardMap.entries()].filter(([,s])=>s.wins+s.losses>=3).sort((a,b)=>b[1].games-a[1].games).slice(0,8).map(([name,s])=>'<div class="analytics-row"><b>'+esc(name)+'</b><span>'+s.games+' uses · '+(s.wins+s.losses)+' decided</span><strong>'+(s.wins/(s.wins+s.losses)*100).toFixed(1)+'%</strong></div>').join("");
+ root.innerHTML='<div class="analytics-summary"><div><strong>'+recentBattles.length+'</strong><span>recent battles</span></div><div><strong>'+(decided.length?(wins/decided.length*100).toFixed(1)+'%':'—')+'</strong><span>decided win rate</span></div><div><strong>'+modeMap.size+'</strong><span>game modes</span></div></div><div class="analytics-columns"><section><h3>Performance by mode</h3>'+(modeRows||'<p class="muted">No mode data.</p>')+'</section><section><h3>Best-performing decks</h3>'+(deckRows||'<p class="muted">No deck has at least 3 decided matches in this sample.</p>')+'</section><section><h3>Card performance</h3>'+(cardRows||'<p class="muted">No card has at least 3 decided uses in this sample.</p>')+'</section></div><p class="muted analytics-note">Based on '+recentBattles.length+' recent battles, not lifetime statistics. Draws and unknown outcomes are excluded from win rates. Deck and card rankings require at least 3 decided matches and always show sample sizes.</p>';
 }
+
 function populatePlanner(){
  const slots=[...document.querySelectorAll("[data-deck-slot]")];
  slots.forEach(select=>{
@@ -119,13 +121,14 @@ function renderPlanner(){
  const slots=[...document.querySelectorAll("[data-deck-slot]")],selected=slots.map(s=>cards.find(c=>c.name===s.value)).filter(Boolean);
  if(!selected.length){root.innerHTML='<p class="muted">Choose cards above to calculate the resources required for your deck.</p>';return;}
  const totals={};let gold=0;
- selected.forEach(c=>{const r=rarityKey(c);totals[r]=(totals[r]||0)+Math.max(0,cardsNeeded(c)-Math.max(0,Number(c.count)||0));gold+=goldNeeded(c);});
+ selected.forEach(c=>{const r=rarityKey(c);if(upgradeRequirements[r])totals[r]=(totals[r]||0)+Math.max(0,cardsNeeded(c)-Math.max(0,Number(c.count)||0));gold+=goldNeeded(c);});
  const pool={common:numericValue($("common")?.value),rare:numericValue($("rare")?.value),epic:numericValue($("epic")?.value),legendary:numericValue($("legendary")?.value),champion:numericValue($("champion")?.value)};
  const missing=Object.entries(totals).reduce((o,[r,n])=>(o[r]=Math.max(0,n-(pool[r]||0)),o),{});
  const totalMissing=Object.values(missing).reduce((a,n)=>a+n,0),availableGold=numericValue($("gold")?.value);
- const rows=selected.map(c=>{const r=rarityKey(c),need=cardsNeeded(c),owned=Math.max(0,Number(c.count)||0),next=nextCardRequirement(c),nextGap=Math.max(0,next-owned);return '<div class="planner-card">'+art(c,"planner-art")+'<div><b>'+esc(c.name)+'</b><small>Level '+cardLevel(c)+' → 16 · '+(c.unlocked===false?'Not unlocked':'Next: '+(nextGap?nextGap+' cards missing':'Ready'))+'</small></div><strong>'+goldNeeded(c).toLocaleString("en-US")+' gold</strong></div>';}).join("");
- root.innerHTML='<div class="planner-summary"><div><strong>'+gold.toLocaleString("en-US")+'</strong><span>Gold to max deck</span></div><div><strong>'+totalMissing.toLocaleString("en-US")+'</strong><span>Cards missing after Wild Cards</span></div><div><strong>'+Math.max(0,gold-availableGold).toLocaleString("en-US")+'</strong><span>Gold still needed</span></div></div><div class="planner-list">'+rows+'</div><p class="muted planner-note">Wild Cards are deducted from the shared rarity pool. This is a planning estimate: check each in-game upgrade screen before confirming a spend.</p>';
+ const rows=selected.map(c=>{const owned=Math.max(0,Number(c.count)||0),next=nextCardRequirement(c),nextGap=Math.max(0,next-owned),unsupported=!upgradeRequirements[rarityKey(c)];return '<div class="planner-card">'+art(c,"planner-art")+'<div><b>'+esc(c.name)+'</b><small>Level '+cardLevel(c)+' → 16 · '+(c.unlocked===false?'Not unlocked':unsupported?'Special card · verify in game':'Next: '+(nextGap?nextGap+' cards missing':'Ready'))+'</small></div><strong>'+goldNeeded(c).toLocaleString("en-US")+' gold</strong></div>';}).join("");
+ root.innerHTML='<div class="planner-summary"><div><strong>'+gold.toLocaleString("en-US")+'</strong><span>Gold to max deck</span></div><div><strong>'+totalMissing.toLocaleString("en-US")+'</strong><span>Standard cards missing after Wild Cards</span></div><div><strong>'+Math.max(0,gold-availableGold).toLocaleString("en-US")+'</strong><span>Gold still needed</span></div></div><div class="planner-list">'+rows+'</div><p class="muted planner-note">Wild Cards are deducted only from matching standard rarity pools. Tower Troops and special cards are excluded from Wild Card deductions. Check the in-game upgrade screen before confirming a spend.</p>';
 }
+
 let selectedCards=new Set();
 let historyPeriod="30";
 function loadProgressHistory(){
@@ -133,16 +136,16 @@ function loadProgressHistory(){
 }
 function saveProgressSnapshot(data){
  if(!data?.generatedAt||!data.player)return;
- const history=loadProgressHistory(),stamp=data.generatedAt;
- if(history.some(x=>x.generatedAt===stamp))return;
- const all=data.player.cards||[],unlocked=all.filter(c=>c.unlocked!==false);
+ const history=loadProgressHistory(),stamp=data.generatedAt;if(history.some(x=>x.generatedAt===stamp))return;
+ const all=(data.player.cards||[]).filter(c=>!isTowerTroopCard(c)),unlocked=all.filter(c=>c.unlocked!==false);
  const maxed=unlocked.filter(c=>cardLevel(c)>=16).length;
  const missing=unlocked.reduce((sum,c)=>sum+(cardLevel(c)>=16?0:Math.max(0,cardsNeeded(c)-Math.max(0,Number(c.count)||0))),0);
  const gold=unlocked.reduce((sum,c)=>sum+goldNeeded(c),0);
  const snapshot={generatedAt:stamp,maxed,unlocked:unlocked.length,average:unlocked.length?unlocked.reduce((s,c)=>s+cardLevel(c),0)/unlocked.length:0,missing,gold,wins:Number(data.player.wins)||0,trophies:Number(data.player.trophies)||0};
  history.push(snapshot);history.sort((a,b)=>Date.parse(a.generatedAt)-Date.parse(b.generatedAt));
- try{localStorage.setItem("cc_progress_history",JSON.stringify(history.slice(-180)));}catch{}
+ try{localStorage.setItem("cc_progress_history",JSON.stringify(history.slice(-1000)));}catch{}
 }
+
 function renderHistory(){
  const root=$("progressHistory");if(!root)return;
  const all=loadProgressHistory(),now=Date.now(),cutoff=historyPeriod==="all"?0:now-Number(historyPeriod)*86400000;
@@ -150,7 +153,7 @@ function renderHistory(){
  if(!points.length){root.innerHTML='<p class="muted">History starts with each new published account sync. It is stored locally in this browser.</p>';return;}
  const first=points[0],last=points[points.length-1],delta=(key)=>last[key]-first[key],fmt=n=>Math.round(n).toLocaleString("en-US");
  const stat=(label,value,change,inverse=false)=>'<div class="history-stat"><span>'+label+'</span><strong>'+value+'</strong><small class="'+(change===0?'neutral':((change>0)!==inverse?'positive':'negative'))+'">'+(change>0?'+':'')+fmt(change)+' since start</small></div>';
- root.innerHTML='<div class="history-summary">'+stat("Max-level cards",fmt(last.maxed),delta("maxed"))+stat("Average card level",last.average.toFixed(2),delta("average"))+stat("Missing cards",fmt(last.missing),delta("missing"),true)+stat("Gold to max",fmt(last.gold),delta("gold"),true)+'</div><p class="muted history-note">'+points.length+' saved snapshots · '+new Date(first.generatedAt).toLocaleString("en-US")+' → '+new Date(last.generatedAt).toLocaleString("en-US")+'. History is stored on this device and begins accumulating from the first new sync.</p>';
+ root.innerHTML='<div class="history-summary">'+stat("Max-level cards",fmt(last.maxed),delta("maxed"))+stat("Average card level",last.average.toFixed(2),delta("average"))+stat("Missing cards",fmt(last.missing),delta("missing"),true)+stat("Gold to max",fmt(last.gold),delta("gold"),true)+'</div><p class="muted history-note">'+points.length+' saved snapshots · '+new Date(first.generatedAt).toLocaleString("en-US")+' → '+new Date(last.generatedAt).toLocaleString("en-US")+'. History is stored on this device (up to 1,000 snapshots) and begins accumulating from the first new sync.</p>';
 }
 function render(){
  const q=$("filter").value.toLowerCase();
@@ -194,8 +197,8 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("cardModal").hid
 function isTowerTroopCard(c){const t=[c.type?.name,c.type,c.cardType?.name,c.cardType,c.category?.name,c.category].map(v=>String(v||"").toLowerCase().replace(/[^a-z]/g,""));const n=String(c.name||"").toLowerCase().replace(/[^a-z]/g,"");return t.some(v=>v==="towertroop"||v==="towertroops"||v==="towerunit")||["princesstower","cannoneer","daggerduchess","royalchef"].includes(n);}
 function renderCollectionMastery(){
  const root=$("collectionMasteryContent");if(!root)return;
- const unlocked=cards.filter(c=>c.unlocked!==false),standard=unlocked.filter(c=>!isTowerTroopCard(c)),towers=cards.filter(isTowerTroopCard),towerOwned=towers.filter(c=>c.unlocked!==false);
- const maxed=unlocked.filter(c=>cardLevel(c)>=16).length,upgradeable=unlocked.filter(c=>cardLevel(c)<16&&Number(c.count||0)>=nextCardRequirement(c)).length;
+ const standard=cards.filter(c=>!isTowerTroopCard(c)),unlocked=standard.filter(c=>c.unlocked!==false),towers=cards.filter(isTowerTroopCard),towerOwned=towers.filter(c=>c.unlocked!==false);
+ const maxed=unlocked.filter(c=>cardLevel(c)>=16).length,upgradeable=unlocked.filter(c=>cardLevel(c)<16&&nextCardRequirement(c)>0&&Number(c.count||0)>=nextCardRequirement(c)).length;
  const completion=unlocked.length?maxed/unlocked.length*100:0;
  const goldRemaining=unlocked.reduce((s,c)=>s+goldNeeded(c),0),gold=numericValue($("gold")?.value);
  const pct=(n,d)=>d?Math.min(100,n/d*100):0;
@@ -216,18 +219,18 @@ function renderMatchupDashboard(){
  const root=$("matchupDashboardContent");if(!root)return;
  const map=new Map();
  recentBattles.forEach(b=>(b.enemyDeck||[]).forEach(name=>{const s=map.get(name)||{seen:0,wins:0,losses:0};s.seen++;if(b.result==="win")s.wins++;if(b.result==="loss")s.losses++;map.set(name,s);}));
- const rows=[...map.entries()].filter(([,s])=>s.wins+s.losses>0).sort((a,b)=>b[1].seen-a[1].seen).slice(0,10).map(([name,s])=>{const d=s.wins+s.losses,rate=s.wins/d*100;return '<div class="new-feature-row"><span>'+esc(name)+' <small>· faced '+s.seen+'×</small></span><b>'+rate.toFixed(1)+'% win rate · '+s.wins+'W/'+s.losses+'L</b></div>';}).join("");
- const total=recentBattles.filter(b=>(b.enemyDeck||[]).length).length;
- root.innerHTML=total?'<div class="new-feature-grid"><div class="new-feature-card"><small>BATTLES WITH OPPONENT DECK DATA</small><strong>'+total+'</strong></div><div class="new-feature-card"><small>UNIQUE OPPONENT CARDS</small><strong>'+map.size+'</strong></div><div class="new-feature-card"><small>TOP ENCOUNTER</small><strong style="font-size:18px">'+esc([...map.entries()].sort((a,b)=>b[1].seen-a[1].seen)[0]?.[0]||"—")+'</strong><small>Most frequently faced</small></div></div><div class="new-feature-list">'+(rows||'<p class="muted">No decided matchups in this sample.</p>')+'</div><p class="new-feature-note">Based on at most 30 recent battles. Small samples are descriptive only; this does not prove a card matchup advantage.</p>':'<p class="muted">Opponent deck data is not available in this sync yet. Refresh the GitHub Actions workflow after this update.</p>';
+ const rows=[...map.entries()].filter(([,s])=>s.wins+s.losses>=3).sort((a,b)=>b[1].seen-a[1].seen).slice(0,10).map(([name,s])=>{const d=s.wins+s.losses,rate=s.wins/d*100;return '<div class="new-feature-row"><span>'+esc(name)+' <small>· faced '+s.seen+'× · '+d+' decided</small></span><b>'+rate.toFixed(1)+'% · '+s.wins+'W/'+s.losses+'L</b></div>';}).join("");
+ const total=recentBattles.filter(b=>(b.enemyDeck||[]).length).length,decided=recentBattles.filter(b=>(b.enemyDeck||[]).length&&(b.result==="win"||b.result==="loss")).length;
+ root.innerHTML=total?'<div class="new-feature-grid"><div class="new-feature-card"><small>BATTLES WITH OPPONENT DECK DATA</small><strong>'+total+'</strong></div><div class="new-feature-card"><small>UNIQUE OPPONENT CARDS</small><strong>'+map.size+'</strong></div><div class="new-feature-card"><small>DECIDED MATCHUPS</small><strong>'+decided+'</strong><small>With opponent deck data</small></div></div><div class="new-feature-list">'+(rows||'<p class="muted">No card matchup has at least 3 decided matches in this sample.</p>')+'</div><p class="new-feature-note">Based on up to 30 recent battles. Every displayed win rate has at least 3 decided matches and shows its sample size. This is descriptive data, not proof of a matchup advantage.</p>':'<p class="muted">Opponent deck data is not available in this sync yet. Refresh the GitHub Actions workflow after this update.</p>';
 }
 
 async function sync(){$("load").disabled=true;$("load").textContent="Loading…";$("sync").textContent="Fetching the latest automatic sync…";try{const r=await fetch("./data/analysis.json?t="+Date.now());if(!r.ok)throw Error("Data has not been published yet. Run the GitHub Actions workflow “Refresh CLASH COMMAND”.");const data=await r.json();if(data.error)throw Error(data.error);player=data.player;cards=player.cards||[];const unlocked=cards.filter(c=>c.unlocked!==false);$("count").textContent=unlocked.length;$("avg").textContent=unlocked.length?(unlocked.reduce((s,c)=>s+(c.level||0),0)/unlocked.length).toFixed(1):"—";$("profileCollectionLevel").textContent=player.collectionLevel??player.badges?.find(b=>b.name==="CollectionLevel")?.progress??"—";$("wins").textContent=player.wins==null?"—":Number(player.wins).toLocaleString("en-US");const accountBattles=Number(player.wins||0)+Number(player.losses||0);$("accountWinRate").textContent=accountBattles?(Number(player.wins||0)/accountBattles*100).toFixed(2)+"%":"—";$("profileName").textContent=player.name||"Clash Royale Player";$("profileTag").textContent=player.tag||("#"+(data.tag||""));$("profileClan").textContent=player.clan?.name?player.clan.name+" · "+(player.clan.tag||""):"No clan";const currentSeasonKey="seasonal-trophy-road-"+new Date().toISOString().slice(0,7).replace("-","");
 const seasonalRoad=player.progress?.[currentSeasonKey]||null;
 const seasonalTrophies=Number(seasonalRoad?.trophies);
 const displayedTrophies=Number.isFinite(seasonalTrophies)&&seasonalTrophies>=14000?seasonalTrophies:Number(player.trophies);
-$("profileTrophies").textContent=Number.isFinite(displayedTrophies)?displayedTrophies.toLocaleString("en-US"):"—";$("profileRank").textContent=rankedName(player);$("rankBadge").querySelector("b").textContent=rankedName(player);$("rankBadge").querySelector("span").textContent=rankedName(player)==="Unranked"?"♛":"🏅";$("tag").value="#"+(data.tag||"8PUYC8QYG");$("sync").textContent="Last API sync · "+new Date(data.generatedAt).toLocaleString("en-US")+" · "+data.battleCount+" battles";saveProgressSnapshot(data);$("status").textContent="Data synced";recentBattles=data.battles||[];recommend(player,data.battleCount);render();renderUpgradeProgress();renderBattles();renderAnalytics();populatePlanner();renderPlanner();renderHistory();renderCollectionMastery();renderDeckIntelligence();renderMatchupDashboard();}catch(e){$("status").textContent="Waiting for data";$("sync").textContent="Sync unavailable";}finally{$("load").disabled=false;$("load").innerHTML="<span>↻</span> Refresh";}}
+$("profileTrophies").textContent=Number.isFinite(displayedTrophies)?displayedTrophies.toLocaleString("en-US"):"—";$("profileRank").textContent=rankedName(player);$("rankBadge").querySelector("b").textContent=rankedName(player);$("rankBadge").querySelector("span").textContent=rankedName(player)==="Unranked"?"♛":"🏅";$("tag").value="#"+(data.tag||"8PUYC8QYG");$("sync").textContent="Last API sync · "+new Date(data.generatedAt).toLocaleString("en-US")+" · "+data.battleCount+" battles"+(data.battleError?" · Battlelog unavailable":"");saveProgressSnapshot(data);$("status").textContent="Data synced";recentBattles=data.battles||[];recommend(player,data.battleCount);render();renderUpgradeProgress();renderBattles();renderAnalytics();populatePlanner();renderPlanner();renderHistory();renderCollectionMastery();renderDeckIntelligence();renderMatchupDashboard();}catch(e){$("status").textContent="Waiting for data";$("sync").textContent="Sync unavailable · "+(e?.message||"Unknown error");}finally{$("load").disabled=false;$("load").innerHTML="<span>↻</span> Refresh";}}
 $("load").onclick=sync;$("filter").oninput=render;
 ["rarityFilter","statusFilter","sortCards"].forEach(id=>$(id)?.addEventListener("change",render));
 document.querySelectorAll(".history-tab").forEach(btn=>btn.addEventListener("click",()=>{historyPeriod=btn.dataset.period;document.querySelectorAll(".history-tab").forEach(b=>b.classList.toggle("active",b===btn));renderHistory();}));
 loadResources();renderHistory();sync();
-document.querySelectorAll("[data-deck-slot]").forEach(select=>select.addEventListener("change",()=>{const chosen=[...document.querySelectorAll("[data-deck-slot]")].filter(s=>s.value);const duplicates=chosen.filter(s=>s.value===select.value);if(select.value&&duplicates.length>1){select.value="";}renderPlanner();renderDeckIntelligence();}));
+document.querySelectorAll("[data-deck-slot]").forEach(select=>select.addEventListener("change",()=>{if(select.value&&[...document.querySelectorAll("[data-deck-slot]")].some(other=>other!==select&&other.value===select.value)){select.value="";}renderPlanner();renderDeckIntelligence();}));
