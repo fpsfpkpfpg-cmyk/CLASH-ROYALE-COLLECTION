@@ -132,9 +132,12 @@ jobs:
           const startLevel = { common: 1, rare: 3, epic: 6, legendary: 9, champion: 11 };
           const ownedCards = player.cards || [];
           const ownedSupportCards = player.supportCards || [];
-          const fullCatalogue = catalog.concat(supportCatalog.map(card => ({ ...card, type: "towerTroop" })));
+          const towerCatalogue = supportCatalog.map(card => ({ ...card, type: "towerTroop" }));
+          const knownTowerNames = new Set(towerCatalogue.map(card => card.name));
+          const missingOwnedTowers = ownedSupportCards.filter(card => !knownTowerNames.has(card.name)).map(card => ({ ...card, type: "towerTroop" }));
+          const fullCatalogue = catalog.concat(towerCatalogue, missingOwnedTowers);
           const catalogueSource = fullCatalogue.length ? fullCatalogue : ownedCards.concat(ownedSupportCards.map(card => ({ ...card, type: "towerTroop" })));
-          player.catalogueComplete = catalog.length > 0 && supportCatalog.length > 0;
+          player.catalogueComplete = catalog.length > 0;\n          player.towerCatalogueComplete = supportCatalog.length > 0;
           player.cards = catalogueSource.map(baseCard => {
             const card = ownedCards.concat(ownedSupportCards).find(item => item.name === baseCard.name);
             const rarity = String(baseCard.rarity?.name || baseCard.rarity || card?.rarity?.name || card?.rarity || "").toLowerCase();
