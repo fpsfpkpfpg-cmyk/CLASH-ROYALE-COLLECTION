@@ -46,9 +46,9 @@ const upgradeRequirements={
 };
 const upgradeGold={2:5,3:20,4:50,5:150,6:400,7:1000,8:2000,9:4000,10:8000,11:15000,12:25000,13:40000,14:60000,15:90000,16:120000};
 function cardLevel(card){const r=rarityKey(card);return Math.max(startLevel[r]||1,Number(card?.level)||startLevel[r]||1);}
-function cardsNeeded(card){const rules=upgradeRequirements[rarityKey(card)];if(!rules)return 0;let total=0;for(let level=cardLevel(card)+1;level<=16;level++)total+=Number(rules.cards[level])||0;return total;}
-function goldNeeded(card){let total=0;for(let level=cardLevel(card)+1;level<=16;level++){let cost=Number(upgradeGold[level])||0;if(rarityKey(card)==="epic"&&level===7)cost=400;if(rarityKey(card)==="legendary"&&level===10)cost=5000;total+=cost;}return total;}
-function nextCardRequirement(card){if(cardLevel(card)>=16)return 0;const rules=upgradeRequirements[rarityKey(card)];return rules?.cards?.[cardLevel(card)+1]??0;}
+function cardsNeeded(card){if(isTowerTroopCard(card))return 0;const rules=upgradeRequirements[rarityKey(card)];if(!rules)return 0;let total=0;for(let level=cardLevel(card)+1;level<=16;level++)total+=Number(rules.cards[level])||0;return total;}
+function goldNeeded(card){if(isTowerTroopCard(card))return 0;let total=0;for(let level=cardLevel(card)+1;level<=16;level++){let cost=Number(upgradeGold[level])||0;if(rarityKey(card)==="epic"&&level===7)cost=400;if(rarityKey(card)==="legendary"&&level===10)cost=5000;total+=cost;}return total;}
+function nextCardRequirement(card){if(isTowerTroopCard(card)||cardLevel(card)>=16)return 0;const rules=upgradeRequirements[rarityKey(card)];return rules?.cards?.[cardLevel(card)+1]??0;}
 function recommend(p,battleCount){
  const usable=(p.cards||[]).filter(c=>c.unlocked!==false&&!isTowerTroopCard(c)&&cardLevel(c)<16&&Number(c.usageBattles)>0);
  const ranked=usable.map(c=>{
@@ -208,7 +208,7 @@ function renderDeckIntelligence(){
  const root=$("deckIntelligenceContent");if(!root)return;
  const chosen=[...document.querySelectorAll("[data-deck-slot]")].map(s=>cards.find(c=>c.name===s.value)).filter(Boolean);
  if(!chosen.length){root.innerHTML='<p class="muted">Choose cards in Upgrade Planner to analyze your deck.</p>';return;}
- const costs=chosen.map(c=>Number(c.elixirCost)).filter(Number.isFinite),avg=costs.length?costs.reduce((a,b)=>a+b,0)/costs.length:null;
+ const costs=chosen.filter(c=>c.elixirCost!==null&&c.elixirCost!==undefined&&c.elixirCost!=="").map(c=>Number(c.elixirCost)).filter(Number.isFinite),avg=costs.length?costs.reduce((a,b)=>a+b,0)/costs.length:null;
  const levels=chosen.map(cardLevel),avgLevel=levels.reduce((a,b)=>a+b,0)/levels.length;
  const rarity={};chosen.forEach(c=>rarity[rarityKey(c)]=(rarity[rarityKey(c)]||0)+1);
  const ready=chosen.filter(c=>c.unlocked!==false&&cardLevel(c)<16&&Number(c.count||0)>=nextCardRequirement(c)).length;
