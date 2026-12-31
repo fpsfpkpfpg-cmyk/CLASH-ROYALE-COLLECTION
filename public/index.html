@@ -166,7 +166,15 @@ body.modal-open{overflow:hidden}
 .new-feature-row b{color:#f5c65b}.new-feature-note{font-size:10px;color:#a9bdd5;margin:12px 0 0}
 .new-feature-bar{height:9px;background:#102641;border:1px solid #38608a;border-radius:99px;overflow:hidden;margin-top:7px}.new-feature-bar span{display:block;height:100%;background:linear-gradient(90deg,#24558b,#73a9df)}
 @media(max-width:700px){.new-feature-grid{grid-template-columns:1fr}}
-</style></head>
+</style><style>
+/* Card Collection: keep card names clear of the level badge */
+.cardrow{gap:7px;min-width:0}
+.cardrow .card-main{flex:1 1 0;width:0;min-width:0;overflow:hidden}
+.cardrow .card-main>span:last-child{display:block;flex:1 1 0;min-width:0;overflow:hidden}
+.cardrow .card-main b{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cardrow .level{flex:0 0 auto;margin-left:2px}
+</style>
+</head>
 <body>
 <div class="page-glow"></div>
 <header class="topbar">
