@@ -82,6 +82,15 @@ function renderAnalytics(){
  const cardRows=[...cardMap.entries()].filter(([,s])=>s.wins+s.losses>0).sort((a,b)=>b[1].games-a[1].games).slice(0,8).map(([name,s])=>'<div class="analytics-row"><b>'+esc(name)+'</b><span>'+s.games+' uses</span><strong>'+(s.wins/(s.wins+s.losses)*100).toFixed(1)+'%</strong></div>').join("");
  root.innerHTML='<div class="analytics-summary"><div><strong>'+recentBattles.length+'</strong><span>recent battles</span></div><div><strong>'+(decided.length?(wins/decided.length*100).toFixed(1)+'%':'—')+'</strong><span>decided win rate</span></div><div><strong>'+modeMap.size+'</strong><span>game modes</span></div></div><div class="analytics-columns"><section><h3>Performance by mode</h3>'+(modeRows||'<p class="muted">No mode data.</p>')+'</section><section><h3>Best-performing decks</h3>'+(deckRows||'<p class="muted">No repeated deck data yet.</p>')+'</section><section><h3>Card performance</h3>'+(cardRows||'<p class="muted">No card results available.</p>')+'</section></div><p class="muted analytics-note">Based on the recent battle log returned by the API, not lifetime statistics. Win rates exclude draws and battles with unknown outcomes.</p>';
 }
+function populatePlanner(){
+ const slots=[...document.querySelectorAll("[data-deck-slot]")];
+ slots.forEach(select=>{
+  const previous=select.value;
+  const options=cards.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(c=>'<option value="'+esc(c.name)+'">'+esc(c.name)+(c.unlocked===false?' · locked':'')+'</option>').join("");
+  select.innerHTML='<option value="">Choose a card…</option>'+options;
+  if(previous&&cards.some(c=>c.name===previous))select.value=previous;
+ });
+}
 function renderPlanner(){
  const root=$("plannerResults");if(!root)return;
  const slots=[...document.querySelectorAll("[data-deck-slot]")],selected=slots.map(s=>cards.find(c=>c.name===s.value)).filter(Boolean);
@@ -124,6 +133,6 @@ async function sync(){$("load").disabled=true;$("load").textContent="Loading…"
 const seasonalRoad=player.progress?.[currentSeasonKey]||null;
 const seasonalTrophies=Number(seasonalRoad?.trophies);
 const displayedTrophies=Number.isFinite(seasonalTrophies)&&seasonalTrophies>=14000?seasonalTrophies:Number(player.trophies);
-$("profileTrophies").textContent=Number.isFinite(displayedTrophies)?displayedTrophies.toLocaleString("fr-FR"):"—";$("profileRank").textContent=rankedName(player);$("rankBadge").querySelector("b").textContent=rankedName(player);$("rankBadge").querySelector("span").textContent=rankedName(player)==="Unranked"?"♛":"🏅";$("tag").value="#"+(data.tag||"8PUYC8QYG");$("sync").textContent="Last synced · "+new Date(data.generatedAt).toLocaleString("fr-FR")+" · "+data.battleCount+" battles";$("status").textContent="Data synced";recentBattles=data.battles||[];recommend(player,data.battleCount);render();renderUpgradeProgress();renderBattles();renderAnalytics();renderPlanner();}catch(e){$("status").textContent="Waiting for data";$("sync").textContent="Sync unavailable";}finally{$("load").disabled=false;$("load").innerHTML="<span>↻</span> Refresh";}}
+$("profileTrophies").textContent=Number.isFinite(displayedTrophies)?displayedTrophies.toLocaleString("fr-FR"):"—";$("profileRank").textContent=rankedName(player);$("rankBadge").querySelector("b").textContent=rankedName(player);$("rankBadge").querySelector("span").textContent=rankedName(player)==="Unranked"?"♛":"🏅";$("tag").value="#"+(data.tag||"8PUYC8QYG");$("sync").textContent="Last synced · "+new Date(data.generatedAt).toLocaleString("fr-FR")+" · "+data.battleCount+" battles";$("status").textContent="Data synced";recentBattles=data.battles||[];recommend(player,data.battleCount);render();renderUpgradeProgress();renderBattles();renderAnalytics();populatePlanner();renderPlanner();}catch(e){$("status").textContent="Waiting for data";$("sync").textContent="Sync unavailable";}finally{$("load").disabled=false;$("load").innerHTML="<span>↻</span> Refresh";}}
 $("load").onclick=sync;$("filter").oninput=render;loadResources();sync();
 document.querySelectorAll("[data-deck-slot]").forEach(select=>select.addEventListener("change",renderPlanner));
