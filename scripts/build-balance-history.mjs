@@ -53,8 +53,8 @@ if (!all.length) {
   console.log("Royaledex blocked; falling back to RoyaleAPI balance archive.");
   const indexUrl = "https://royaleapi.com/blog/tags/balance?lang=en";
   const indexResponse = await fetch(indexUrl, { headers: { "user-agent": "Mozilla/5.0 CLASH-COMMAND balance-history" }, signal: AbortSignal.timeout(30000) });
-  if (!indexResponse.ok) throw new Error("RoyaleAPI archive unavailable: HTTP " + indexResponse.status);
-  const indexHtml = await indexResponse.text();
+  if (!indexResponse.ok) { console.warn("RoyaleAPI blocked too (HTTP " + indexResponse.status + "); keeping the build alive with an empty archive."); }
+  const indexHtml = indexResponse.ok ? await indexResponse.text() : "";
   const paths = [...new Set([...indexHtml.matchAll(/href=["'](\/blog\/[a-zA-Z0-9_-]+)["']/g)].map(m => m[1]))].slice(0, 150);
   for (const path of paths) {
     try {
@@ -86,4 +86,4 @@ fs.writeFileSync("_site/data/balance-history.json", JSON.stringify({
   events: all
 }));
 console.log("Balance history: " + all.length + " dated updates.");
-if (!all.length) throw new Error("No balance history could be collected from Royaledex or RoyaleAPI.");
+if (!all.length) console.warn("No external archive was reachable; Pages build will continue and the UI will show source unavailable.");
