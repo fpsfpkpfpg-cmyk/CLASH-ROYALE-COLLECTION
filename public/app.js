@@ -35,7 +35,7 @@ document.querySelectorAll(".battle-tab").forEach(btn=>btn.addEventListener("clic
  document.querySelectorAll(".battle-tab").forEach(b=>b.classList.toggle("active",b===btn));
  renderBattles();
 }));
-function rarityKey(card){return String(card?.rarity||"").trim().toLowerCase();}
+function rarityKey(card){const raw=String(card?.rarity?.name||card?.rarity||"").trim().toLowerCase().replace(/[^a-z]/g,"");const name=String(card?.name||"").trim().toLowerCase().replace(/[^a-z]/g,"");const towerRarity={princesstower:"common",cannoneer:"epic",daggerduchess:"legendary",royalchef:"champion"};if(towerRarity[name])return towerRarity[name];if(["towertroop","towertroops","towerunit","support"].includes(raw))return towerRarity[name]||"";return raw;}
 const startLevel={common:1,rare:3,epic:6,legendary:9,champion:11};
 const upgradeRequirements={
  common:{start:1,cards:{2:2,3:4,4:10,5:20,6:50,7:100,8:200,9:400,10:800,11:1000,12:1500,13:2500,14:3500,15:5500,16:7500}},
