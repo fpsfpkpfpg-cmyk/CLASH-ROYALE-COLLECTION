@@ -24,6 +24,8 @@ jobs:
           node-version: 22
       - name: Validate dashboard JavaScript
         run: node --check public/app.js
+      - name: Build integrated balance history
+        run: node scripts/build-balance-history.mjs
       - name: Fetch Clash Royale data
         env:
           CR_TOKEN: ${{ secrets.CLASH_ROYALE_API_TOKEN }}
