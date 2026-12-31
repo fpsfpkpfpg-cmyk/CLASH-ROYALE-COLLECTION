@@ -2,23 +2,23 @@ import fs from "node:fs";
 
 const years = Array.from({ length: 11 }, (_, i) => 2026 - i);
 const months = "January February March April May June July August September October November December".split(" ");
-const datePattern = new RegExp("^(" + months.join("|") + ")\\s+\\d{1,2},\\s+\\d{4}$");
+const datePattern = new RegExp("^(" + months.join("|") + ")\s+\d{1,2},\s+\d{4}$");
 const decode = (s) => s
   .replace(/&nbsp;|&#160;/g, " ")
   .replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">")
   .replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'")
-  .replace(/&#(\\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
+  .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
   .replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)));
 
 function pageLines(html) {
   return decode(html
-    .replace(/<script[\\s\\S]*?<\\/script>|<style[\\s\\S]*?<\\/style>/gi, " ")
-    .replace(/<!--[\\s\\S]*?-->/g, " ")
-    .replace(/<\\/(?:p|div|li|h[1-6]|section|article|tr|td|th|br|ul|ol)>/gi, "\\n")
-    .replace(/<br\\s*\\/?\\s*>/gi, "\\n")
+    .replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi, " ")
+    .replace(/<!--[\s\S]*?-->/g, " ")
+    .replace(/<\/(?:p|div|li|h[1-6]|section|article|tr|td|th|br|ul|ol)>/gi, "\n")
+    .replace(/<br\s*\/?\s*>/gi, "\n")
     .replace(/<[^>]+>/g, " "))
-    .split(/\\r?\\n/)
-    .map(x => x.replace(/\\s+/g, " ").trim())
+    .split(/\r?\n/)
+    .map(x => x.replace(/\s+/g, " ").trim())
     .filter(Boolean);
 }
 
@@ -37,7 +37,7 @@ for (const year of years) {
         continue;
       }
       if (!current) continue;
-      if (/^\\d+ card changes in \\d{4}/i.test(line) || /^Read from the Clash Royale Wiki/i.test(line)) continue;
+      if (/^\d+ card changes in \d{4}/i.test(line) || /^Read from the Clash Royale Wiki/i.test(line)) continue;
       if (/^(Balance changes|Year|Filter by type|All|Buff|Nerf|Rework)$/i.test(line)) continue;
       if (/^ImageLike|^ImageDislike/i.test(line)) continue;
       if (line.length > 1 && !/^EN$|^Português$|^English$|^Español$/i.test(line)) current.items.push(line);
