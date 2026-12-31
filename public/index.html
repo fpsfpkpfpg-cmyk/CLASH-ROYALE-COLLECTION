@@ -17,9 +17,9 @@
 .profile-tag{font-size:12px;color:#b9d5ff;font-weight:900;letter-spacing:1px}
 .profile-name-wrap h2{font-family:'Lilita One';font-size:34px;line-height:1;margin:4px 0;color:#fff;text-shadow:0 3px 0 #142e51}
 .profile-clan{font-size:13px;color:#c5d9f3}
-.rank-badge{margin-left:auto;display:flex;flex-direction:column;align-items:center;gap:3px;color:#ffe08b;text-shadow:0 2px #57360f}.rank-badge span{font-size:48px;line-height:1}.rank-badge b{font:18px 'Lilita One'}
+.rank-badge{margin-left:auto;display:flex;flex-direction:column;align-items:center;gap:3px;color:#ffe08b;text-shadow:0 2px #57360f}.rank-badge img{width:64px;height:64px;object-fit:contain;filter:drop-shadow(0 3px 4px #0008)}.rank-badge b{font:18px 'Lilita One'}
 .profile-metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;padding-top:16px}
-.profile-metric{display:flex;align-items:center;gap:8px;background:#102d56a8;border:1px solid #8bb9e355;border-radius:10px;padding:10px 13px}.profile-metric>span{font-size:25px}.profile-metric b{font:24px 'Lilita One';color:#fff}.profile-metric small{margin-left:auto;color:#c5d9f3;font-size:9px;letter-spacing:1px}
+.profile-metric{display:flex;align-items:center;gap:8px;background:#102d56a8;border:1px solid #8bb9e355;border-radius:10px;padding:10px 13px}.profile-metric>span{font-size:25px}.profile-metric>img.rank-icon{width:34px;height:34px;object-fit:contain;flex-shrink:0;filter:drop-shadow(0 2px 3px #0008)}.profile-metric b{font:24px 'Lilita One';color:#fff}.profile-metric small{margin-left:auto;color:#c5d9f3;font-size:9px;letter-spacing:1px}
 .battle-panel{background:linear-gradient(145deg,#162d54,#0d2041);border:1px solid #456b9c}
 .battle-tabs{display:flex;gap:4px;padding:4px;background:#091a35;border-radius:9px}.battle-tab{border:0;background:transparent;color:#aabed8;padding:8px 13px;border-radius:7px;font:800 11px 'Nunito';cursor:pointer}.battle-tab.active{background:linear-gradient(#56b4ff,#2182d7);color:white;box-shadow:0 3px 0 #0b4b83}
 .battle-rate{display:flex;align-items:center;gap:9px;margin:6px 0 12px;color:#fff}.battle-rate strong{font:30px 'Lilita One';color:#fff}.battle-rate>span{font-size:14px}.battle-record{margin-left:auto;font:16px 'Lilita One';display:flex;gap:10px}.record-win{color:#7df36c}.record-loss{color:#ff8585}.record-draw{color:#b9c9dd}
@@ -207,8 +207,8 @@ body.modal-open{overflow:hidden}
   <small id="sync" class="sync-line">Automatic API sync about every 6 hours. This button reloads the latest published sync.</small>
 </section>
 <section class="profile-summary" id="profileSummary">
- <div class="profile-identity"><div class="profile-avatar" id="profileAvatar">♛</div><div class="profile-name-wrap"><div class="profile-tag" id="profileTag">#8PUYC8QYG</div><h2 id="profileName">Your Clash Royale profile</h2><div class="profile-clan" id="profileClan">Clash Royale Player</div></div><div class="rank-badge" id="rankBadge"><span>♛</span><b>CLASH ROYALE</b></div></div>
- <div class="profile-metrics"><div class="profile-metric"><span>🏆</span><b id="profileTrophies">—</b><small>TROPHIES</small></div><div class="profile-metric"><span>⚔️</span><b id="profileRank">—</b><small>RANKED</small></div><div class="profile-metric"><span>♛</span><b id="profileCollectionLevel">—</b><small>COLLECTION LEVEL</small></div></div>
+ <div class="profile-identity"><div class="profile-avatar" id="profileAvatar">♛</div><div class="profile-name-wrap"><div class="profile-tag" id="profileTag">#8PUYC8QYG</div><h2 id="profileName">Your Clash Royale profile</h2><div class="profile-clan" id="profileClan">Clash Royale Player</div></div><div class="rank-badge" id="rankBadge"><img src="assets/rank-champion.webp" alt="Ranked Champion"><b>CLASH ROYALE</b></div></div>
+ <div class="profile-metrics"><div class="profile-metric"><span>🏆</span><b id="profileTrophies">—</b><small>TROPHIES</small></div><div class="profile-metric"><img class="rank-icon" src="assets/rank-champion.webp" alt="Ranked Champion"><b id="profileRank">—</b><small>RANKED</small></div><div class="profile-metric"><span>♛</span><b id="profileCollectionLevel">—</b><small>COLLECTION LEVEL</small></div></div>
 </section>
 
 <section class="stats" id="stats">
