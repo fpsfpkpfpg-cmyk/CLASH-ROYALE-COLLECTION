@@ -55,7 +55,7 @@ function recommend(p,battleCount){
   const decided=(Number(c.cardWins)||0)+(Number(c.cardLosses)||0),raw=decided?(Number(c.cardWins)||0)/decided*100:50;
   const conservative=(raw*decided+50*8)/(decided+8);
   const score=Math.round((Number(c.usageRate)||0)*.25+conservative*.45+Math.min(16-cardLevel(c),5)*6+20);
-  return {...c,score,decided};
+  return {...c,score:Math.min(100,score),decided};
  }).sort((a,b)=>b.score-a.score).slice(0,6);
  $("recommendations").innerHTML=ranked.length?ranked.map((c,i)=>'<article class="rec"><div class="rec-top">'+art(c,"rec-art")+'<div><div class="score">PRIORITY '+(i+1)+' · '+c.score+'/100</div><h3>'+esc(c.name)+'</h3><b>Level '+cardLevel(c)+' / 16</b></div></div><p>Used in '+c.usageBattles+' of '+battleCount+' recent battles ('+c.usageRate+'%). Observed win rate: '+(c.decided?((Number(c.cardWins)||0)/c.decided*100).toFixed(1)+'%':'not enough data')+' · '+c.decided+' decided matches.</p><small>Priority uses recent usage, a win rate cautiously adjusted toward 50% for small samples, and remaining upgrade levels. It is a planning aid, not a deck-strength prediction.</small></article>').join(""):'<div class="empty">Not enough recent battle data to calculate card priorities.</div>';
 }
