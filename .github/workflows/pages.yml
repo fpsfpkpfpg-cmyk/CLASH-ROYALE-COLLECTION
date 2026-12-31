@@ -23,7 +23,7 @@ jobs:
         with:
           node-version: 22
       - name: Validate dashboard JavaScript
-        run: node --check public/app.js
+        run: node --check public/app.js && node --check scripts/build-balance-history.mjs
       - name: Build integrated balance history
         run: node scripts/build-balance-history.mjs
       - name: Fetch Clash Royale data
