@@ -17,6 +17,12 @@ function rankedName(p){
 function rankedImage(p){
  const n=Number(p.currentPathOfLegendSeasonResult?.leagueNumber);
  const images={1:"master-1",2:"master-2",3:"master-3",4:"champion",5:"grand-champion",6:"royal-champion",7:"ultimate-champion"};
+ const league=images[n];
+ return league?"https://clashest.com/game/leagues/league-"+league+".webp":"assets/rank-unranked.svg?v=20261231-rank";
+}
+function rankedFallback(p){
+ const n=Number(p.currentPathOfLegendSeasonResult?.leagueNumber);
+ const images={1:"master-1",2:"master-2",3:"master-3",4:"champion",5:"grand-champion",6:"royal-champion",7:"ultimate-champion"};
  return "assets/rank-"+(images[n]||"unranked")+".svg?v=20261231-rank";
 }
 function parseBattleDate(s){
@@ -235,7 +241,7 @@ async function sync(){$("load").disabled=true;$("load").textContent="Loading…"
 const seasonalRoad=player.progress?.[currentSeasonKey]||null;
 const seasonalTrophies=Number(seasonalRoad?.trophies);
 const displayedTrophies=Number.isFinite(seasonalTrophies)&&seasonalTrophies>=14000?seasonalTrophies:Number(player.trophies);
-$("profileTrophies").textContent=Number.isFinite(displayedTrophies)?displayedTrophies.toLocaleString("en-US"):"—";const rankLabel=rankedName(player),rankSrc=rankedImage(player);$("profileRank").textContent=rankLabel;$("rankBadge").querySelector("b").textContent=rankLabel;const rankImages=[...document.querySelectorAll("#rankBadge img,.rank-icon")];rankImages.forEach(img=>{img.src=rankSrc;img.alt=rankLabel;});$("tag").value="#"+(data.tag||cleanTag);try{localStorage.setItem("cc_player_tag",$("tag").value);}catch{}$("sync").textContent="Last API sync · "+new Date(data.generatedAt).toLocaleString("en-US")+" · "+data.battleCount+" battles"+(data.battleError?" · Battlelog unavailable":"");saveProgressSnapshot(data);$("status").textContent="Data synced";recentBattles=data.battles||[];recommend(player,data.battleCount);render();renderUpgradeProgress();renderBattles();renderAnalytics();populatePlanner();renderPlanner();renderHistory();renderCollectionMastery();renderDeckIntelligence();renderMatchupDashboard();}catch(e){$("status").textContent="Waiting for data";$("sync").textContent="Sync unavailable · "+(e?.message||"Unknown error");}finally{$("load").disabled=false;$("load").innerHTML="<span>↻</span> Refresh";}}
+$("profileTrophies").textContent=Number.isFinite(displayedTrophies)?displayedTrophies.toLocaleString("en-US"):"—";const rankLabel=rankedName(player),rankSrc=rankedImage(player);$("profileRank").textContent=rankLabel;$("rankBadge").querySelector("b").textContent=rankLabel;const rankImages=[...document.querySelectorAll("#rankBadge img,.rank-icon")];rankImages.forEach(img=>{img.onerror=()=>{img.onerror=null;img.src=rankedFallback(player);};img.src=rankSrc;img.alt=rankLabel;});$("tag").value="#"+(data.tag||cleanTag);try{localStorage.setItem("cc_player_tag",$("tag").value);}catch{}$("sync").textContent="Last API sync · "+new Date(data.generatedAt).toLocaleString("en-US")+" · "+data.battleCount+" battles"+(data.battleError?" · Battlelog unavailable":"");saveProgressSnapshot(data);$("status").textContent="Data synced";recentBattles=data.battles||[];recommend(player,data.battleCount);render();renderUpgradeProgress();renderBattles();renderAnalytics();populatePlanner();renderPlanner();renderHistory();renderCollectionMastery();renderDeckIntelligence();renderMatchupDashboard();}catch(e){$("status").textContent="Waiting for data";$("sync").textContent="Sync unavailable · "+(e?.message||"Unknown error");}finally{$("load").disabled=false;$("load").innerHTML="<span>↻</span> Refresh";}}
 $("load").onclick=sync;$("filter").oninput=render;
 function savePlayerTag(){const tag=$("tag").value.trim().replace(/^#/,"").toUpperCase();if(tag){try{localStorage.setItem("cc_player_tag","#"+tag);}catch{}}}
 $("tag").addEventListener("input",savePlayerTag);
