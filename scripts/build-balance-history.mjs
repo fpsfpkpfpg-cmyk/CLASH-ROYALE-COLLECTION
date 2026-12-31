@@ -48,6 +48,36 @@ for (const year of years) {
     console.warn("Balance archive " + year + " unavailable: " + error.message);
   }
 }
+
+if (!all.length) {
+  console.log("Royaledex blocked; falling back to RoyaleAPI balance archive.");
+  const indexUrl = "https://royaleapi.com/blog/tags/balance?lang=en";
+  const indexResponse = await fetch(indexUrl, { headers: { "user-agent": "Mozilla/5.0 CLASH-COMMAND balance-history" }, signal: AbortSignal.timeout(30000) });
+  if (!indexResponse.ok) throw new Error("RoyaleAPI archive unavailable: HTTP " + indexResponse.status);
+  const indexHtml = await indexResponse.text();
+  const paths = [...new Set([...indexHtml.matchAll(/href=["'](\\/blog\\/[a-zA-Z0-9_-]+)["']/g)].map(m => m[1]))].slice(0, 150);
+  for (const path of paths) {
+    try {
+      const url = "https://royaleapi.com" + path;
+      const response = await fetch(url, { headers: { "user-agent": "Mozilla/5.0 CLASH-COMMAND balance-history" }, signal: AbortSignal.timeout(20000) });
+      if (!response.ok) continue;
+      const html = await response.text();
+      const lines = pageLines(html);
+      const titleMatch = html.match(/<h1[^>]*>([\\s\\S]*?)<\\/h1>/i);
+      const title = titleMatch ? decode(titleMatch[1].replace(/<[^>]+>/g, " ")).trim() : path.split("/").pop();
+      const date = lines.find(line => /20\\d{2}/.test(line) && /(January|February|March|April|May|June|July|August|September|October|November|December)/i.test(line));
+      if (!date) continue;
+      const yearMatch = date.match(/20\\d{2}/);
+      if (!yearMatch) continue;
+      const bodyStart = Math.max(0, lines.findIndex(line => /^Table of Contents$/i.test(line)));
+      const items = lines.slice(bodyStart || 0).filter(line => line.length > 2 && !/^Table of Contents$/i.test(line) && !/^Author:/i.test(line)).slice(0, 220);
+      all.push({ year: Number(yearMatch[0]), date, title, source: url, items });
+    } catch (error) {
+      console.warn("RoyaleAPI article skipped " + path + ": " + error.message);
+    }
+  }
+  console.log("RoyaleAPI fallback collected " + all.length + " articles.");
+}
 fs.mkdirSync("_site/data", { recursive: true });
 fs.writeFileSync("_site/data/balance-history.json", JSON.stringify({
   generatedAt: new Date().toISOString(),
@@ -56,4 +86,4 @@ fs.writeFileSync("_site/data/balance-history.json", JSON.stringify({
   events: all
 }));
 console.log("Balance history: " + all.length + " dated updates.");
-if (!all.length) throw new Error("No balance history was collected.");
+if (!all.length) throw new Error("No balance history could be collected from Royaledex or RoyaleAPI.");
