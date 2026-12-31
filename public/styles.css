@@ -13,7 +13,7 @@
 .profile-name-wrap h2{font-family:'Lilita One';font-size:34px;line-height:1;margin:4px 0;color:#fff;text-shadow:0 3px 0 #142e51}
 .profile-clan{font-size:13px;color:#c5d9f3}
 .rank-badge{margin-left:auto;display:flex;flex-direction:column;align-items:center;gap:3px;color:#ffe08b;text-shadow:0 2px #57360f}.rank-badge img{width:64px;height:64px;object-fit:contain;filter:drop-shadow(0 3px 4px #0008)}.rank-badge b{font:18px 'Lilita One'}
-.profile-metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;padding-top:16px}
+.profile-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding-top:16px}
 .profile-metric{display:flex;align-items:center;gap:8px;background:#102d56a8;border:1px solid #8bb9e355;border-radius:10px;padding:10px 13px}.profile-metric>span{font-size:25px}.profile-metric>img.rank-icon{width:34px;height:34px;object-fit:contain;flex-shrink:0;filter:drop-shadow(0 2px 3px #0008)}.profile-metric b{font:24px 'Lilita One';color:#fff}.profile-metric small{margin-left:auto;color:#c5d9f3;font-size:9px;letter-spacing:1px}
 .battle-panel{background:linear-gradient(145deg,#162d54,#0d2041);border:1px solid #456b9c}
 .battle-tabs{display:flex;gap:4px;padding:4px;background:#091a35;border-radius:9px}.battle-tab{border:0;background:transparent;color:#aabed8;padding:8px 13px;border-radius:7px;font:800 11px 'Nunito';cursor:pointer}.battle-tab.active{background:linear-gradient(#56b4ff,#2182d7);color:white;box-shadow:0 3px 0 #0b4b83}
@@ -208,3 +208,5 @@ body.modal-open{overflow:hidden}
 .cardrow .level{flex:0 0 auto;margin-left:2px}
 
 .rank-badge .rank-emoji{font-size:58px;line-height:64px;filter:drop-shadow(0 3px 4px #0008)}.profile-metric .rank-emoji{font-size:31px;line-height:34px;flex-shrink:0}@media(max-width:700px){.rank-badge .rank-emoji{font-size:36px;line-height:40px}}
+
+@media(max-width:700px){.profile-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.profile-metric{min-width:0;padding:9px 8px;gap:6px}.profile-metric b{font-size:clamp(16px,4vw,22px)}.profile-metric small{font-size:8px;letter-spacing:.6px}.battle-tabs{flex-wrap:wrap}.battle-tab{padding:8px 10px}}
