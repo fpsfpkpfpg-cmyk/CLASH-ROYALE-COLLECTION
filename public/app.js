@@ -10,9 +10,14 @@ fields.forEach(k=>{if($(k)){ $(k).addEventListener("input",()=>{saveResources();
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function art(c,cls="card-art"){const src=c.iconUrls?.medium||c.iconUrls?.evolutionMedium||"";return src?'<img class="'+cls+'" src="'+esc(src)+'" alt="" loading="lazy" onerror="this.style.display=\'none\'">':'<span class="card-art-placeholder">♛</span>';}
 function rankedName(p){
- const n=p.currentPathOfLegendSeasonResult?.leagueNumber;
+ const n=Number(p.currentPathOfLegendSeasonResult?.leagueNumber);
  const names={1:"Master I",2:"Master II",3:"Master III",4:"Champion",5:"Grand Champion",6:"Royal Champion",7:"Ultimate Champion"};
- return n?names[n]||"Ranked":"Unranked";
+ return names[n]||"Unranked";
+}
+function rankedImage(p){
+ const n=Number(p.currentPathOfLegendSeasonResult?.leagueNumber);
+ const images={1:"master-1",2:"master-2",3:"master-3",4:"champion",5:"grand-champion",6:"royal-champion",7:"ultimate-champion"};
+ return "assets/rank-"+(images[n]||"champion")+".svg?v=20261231-rank";
 }
 function parseBattleDate(s){
  const m=/^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})/.exec(s||"");
@@ -230,7 +235,7 @@ async function sync(){$("load").disabled=true;$("load").textContent="Loading…"
 const seasonalRoad=player.progress?.[currentSeasonKey]||null;
 const seasonalTrophies=Number(seasonalRoad?.trophies);
 const displayedTrophies=Number.isFinite(seasonalTrophies)&&seasonalTrophies>=14000?seasonalTrophies:Number(player.trophies);
-$("profileTrophies").textContent=Number.isFinite(displayedTrophies)?displayedTrophies.toLocaleString("en-US"):"—";$("profileRank").textContent=rankedName(player);$("rankBadge").querySelector("b").textContent=rankedName(player);$("rankBadge").querySelector("img").alt=rankedName(player);$("tag").value="#"+(data.tag||cleanTag);try{localStorage.setItem("cc_player_tag",$("tag").value);}catch{}$("sync").textContent="Last API sync · "+new Date(data.generatedAt).toLocaleString("en-US")+" · "+data.battleCount+" battles"+(data.battleError?" · Battlelog unavailable":"");saveProgressSnapshot(data);$("status").textContent="Data synced";recentBattles=data.battles||[];recommend(player,data.battleCount);render();renderUpgradeProgress();renderBattles();renderAnalytics();populatePlanner();renderPlanner();renderHistory();renderCollectionMastery();renderDeckIntelligence();renderMatchupDashboard();}catch(e){$("status").textContent="Waiting for data";$("sync").textContent="Sync unavailable · "+(e?.message||"Unknown error");}finally{$("load").disabled=false;$("load").innerHTML="<span>↻</span> Refresh";}}
+$("profileTrophies").textContent=Number.isFinite(displayedTrophies)?displayedTrophies.toLocaleString("en-US"):"—";const rankLabel=rankedName(player),rankSrc=rankedImage(player);$("profileRank").textContent=rankLabel;$("rankBadge").querySelector("b").textContent=rankLabel;const rankImages=[...document.querySelectorAll("#rankBadge img,.rank-icon")];rankImages.forEach(img=>{img.src=rankSrc;img.alt=rankLabel;});$("tag").value="#"+(data.tag||cleanTag);try{localStorage.setItem("cc_player_tag",$("tag").value);}catch{}$("sync").textContent="Last API sync · "+new Date(data.generatedAt).toLocaleString("en-US")+" · "+data.battleCount+" battles"+(data.battleError?" · Battlelog unavailable":"");saveProgressSnapshot(data);$("status").textContent="Data synced";recentBattles=data.battles||[];recommend(player,data.battleCount);render();renderUpgradeProgress();renderBattles();renderAnalytics();populatePlanner();renderPlanner();renderHistory();renderCollectionMastery();renderDeckIntelligence();renderMatchupDashboard();}catch(e){$("status").textContent="Waiting for data";$("sync").textContent="Sync unavailable · "+(e?.message||"Unknown error");}finally{$("load").disabled=false;$("load").innerHTML="<span>↻</span> Refresh";}}
 $("load").onclick=sync;$("filter").oninput=render;
 function savePlayerTag(){const tag=$("tag").value.trim().replace(/^#/,"").toUpperCase();if(tag){try{localStorage.setItem("cc_player_tag","#"+tag);}catch{}}}
 $("tag").addEventListener("input",savePlayerTag);
