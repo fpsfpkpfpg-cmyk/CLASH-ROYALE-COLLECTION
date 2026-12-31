@@ -109,6 +109,37 @@ body.modal-open{overflow:hidden}
 .rarity-tower .rarity-heading h3{color:#79d9ff}
 @media(max-width:800px){.rarity-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.rarity-cards{grid-template-columns:repeat(1,minmax(0,1fr))}}
+ 
+/* Battle analytics and deck upgrade planner */
+.analytics-summary,.planner-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0 18px}
+.analytics-summary>div,.planner-summary>div{background:#0d223c;border:1px solid #385b7e;border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:4px}
+.analytics-summary strong,.planner-summary strong{font:24px 'Lilita One';color:var(--gold)}
+.analytics-summary span,.planner-summary span{font-size:10px;color:#a9bdd5}
+.analytics-columns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.analytics-columns section{min-width:0;background:#102641;border:1px solid #355779;border-radius:10px;padding:12px}
+.analytics-columns h3{font:17px 'Lilita One';color:#f2d18a;margin:0 0 10px}
+.analytics-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid #ffffff12;font-size:11px}
+.analytics-row:last-child{border-bottom:0}
+.analytics-row b{min-width:0;overflow-wrap:anywhere;color:#e8f1fb}
+.analytics-row>span{font-size:10px;color:#9eb4cc;white-space:nowrap}
+.analytics-row strong{color:#8ce4b5;font-size:12px;white-space:nowrap}
+.deck-row{grid-template-columns:minmax(0,1fr) auto}
+.deck-row small{display:block;color:#9eb4cc;font-size:9px;margin-top:3px}
+.analytics-note,.planner-note{font-size:10px;line-height:1.5;margin:12px 0 0}
+.planner-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0}
+.planner-grid label{display:flex;flex-direction:column;gap:5px;color:#a9bdd5;font-size:10px;min-width:0}
+.planner-grid select{width:100%;min-width:0;background:#0a1a30;border:1px solid #52769a;border-radius:8px;padding:10px;color:#fff8e9;font:700 11px 'Nunito',sans-serif}
+.planner-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.planner-card{display:flex;align-items:center;gap:10px;min-width:0;background:#102641;border:1px solid #355779;border-radius:9px;padding:9px}
+.planner-art{width:38px;height:42px;object-fit:contain;flex:0 0 auto}
+.planner-card>div{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
+.planner-card b{font-size:11px;overflow-wrap:anywhere}
+.planner-card small{font-size:9px;color:#9eb4cc}
+.planner-card>strong{font-size:10px;color:#f2d18a;white-space:nowrap}
+.cardrow.locked{opacity:.55;filter:saturate(.55)}
+.data-warning{font-size:10px;padding:8px 10px;border:1px solid #b68b3c66;border-radius:8px;background:#6c4a171c}
+@media(max-width:800px){.analytics-columns{grid-template-columns:1fr 1fr}.planner-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.analytics-summary,.planner-summary{grid-template-columns:1fr 1fr}.analytics-columns,.planner-list{grid-template-columns:1fr}.planner-grid{grid-template-columns:1fr 1fr}}
 </style>
 </head>
 <body>
@@ -146,6 +177,10 @@ body.modal-open{overflow:hidden}
   <article class="stat-card stat-rate"><div class="stat-icon">%</div><small>WIN RATE</small><strong id="accountWinRate">—</strong><span class="stat-foot">Overall account win rate</span></article>
 </section>
 <section class="panel battle-panel"><div class="sectionhead"><div><div class="section-kicker"><span>⚔</span> YOUR BATTLE HISTORY</div><h2>Last 30 battles</h2><p class="section-desc" id="battleSummary">Your recent battle results.</p></div><div class="battle-tabs"><button class="battle-tab active" data-filter="all">All battles</button><button class="battle-tab" data-filter="ranked">Ranked</button></div></div><div class="battle-rate"><strong id="winRate">—</strong><span>win rate</span><div class="battle-record" id="battleRecord"></div></div><div class="battle-strip" id="battleStrip"><div class="empty">Loading battles…</div></div><div class="battle-ends"><span>Oldest</span><span>Newest</span></div></section>
+<section class="panel analytics-panel">
+  <div class="sectionhead"><div><div class="section-kicker">⚔ BATTLE INTELLIGENCE</div><h2>Battle Analytics</h2><p class="section-desc">Deck, card and game-mode performance from your recent battle log.</p></div><span class="pill">RECENT SAMPLE</span></div>
+  <div id="battleAnalytics"><div class="empty">Sync your account to analyze recent battles.</div></div>
+</section>
 <section class="panel recommendation-panel">
   <div class="sectionhead"><div><div class="section-kicker"><span>✦</span> THE KING’S ADVICE</div><h2>Recommended upgrades</h2><p class="section-desc">Cards worth investing your next resources in.</p></div><span class="pill"><span class="pill-dot"></span> COLLECTION ANALYSIS</span></div>
   <div id="recommendations" class="recommendations"><div class="empty">Sync your account to calculate your upgrade priorities.</div></div>
@@ -160,6 +195,20 @@ body.modal-open{overflow:hidden}
 </section>
 
 <section class="panel upgrade-panel"><div class="sectionhead"><div><div class="section-kicker"><span>⬆</span> UPGRADE PLANNER</div><h2>Upgrade Progress</h2><p class="section-desc">Next upgrade progress across your collection, grouped by rarity.</p></div><span class="pill">LEVEL 16 GOAL</span></div><div class="upgrade-head"><span>RARITY</span><span>PROGRESS</span><span>GOLD COST</span><span>MISSING CARDS</span></div><div id="upgradeProgress" class="upgrade-list"><div class="empty">Sync your account to calculate upgrade progress.</div></div><p class="muted upgrade-note">Progress is calculated from the cards currently available toward each card's next upgrade. Gold cost includes the next upgrade for every card that is not maxed.</p></section>
+<section class="panel planner-panel">
+  <div class="sectionhead"><div><div class="section-kicker">♛ DECK INVESTMENT</div><h2>Upgrade Planner</h2><p class="section-desc">Choose up to eight cards and estimate the cards and gold required to max your deck.</p></div><span class="pill">LEVEL 16 TARGET</span></div>
+  <div class="planner-grid">
+    <label>Card slot 1<select data-deck-slot="1"><option value="">Choose a card…</option></select></label>
+    <label>Card slot 2<select data-deck-slot="2"><option value="">Choose a card…</option></select></label>
+    <label>Card slot 3<select data-deck-slot="3"><option value="">Choose a card…</option></select></label>
+    <label>Card slot 4<select data-deck-slot="4"><option value="">Choose a card…</option></select></label>
+    <label>Card slot 5<select data-deck-slot="5"><option value="">Choose a card…</option></select></label>
+    <label>Card slot 6<select data-deck-slot="6"><option value="">Choose a card…</option></select></label>
+    <label>Card slot 7<select data-deck-slot="7"><option value="">Choose a card…</option></select></label>
+    <label>Card slot 8<select data-deck-slot="8"><option value="">Choose a card…</option></select></label>
+  </div>
+  <div id="plannerResults"><p class="muted">Choose cards above to calculate the resources required for your deck.</p></div>
+</section>
 <section class="panel resources-panel"><div class="sectionhead"><div><div class="section-kicker"><span>✦</span> MAGIC ITEMS</div><h2>Magic item inventory</h2><p class="section-desc">Track your Wild Cards, Boost Potions, and special resources.</p></div><span class="pill pill-elixir"><span class="elixir-gem"></span> F2P INVENTORY</span></div>
 <p class="muted resource-note">These private balances are not provided by the public API. Your values are stored only in your browser.</p>
 <div class="resources" id="resources">
@@ -191,4 +240,4 @@ body.modal-open{overflow:hidden}
  </div>
 </div>
 <footer><div class="footer-mark">♛</div><b>CLASH COMMAND</b><span>An independent project, not affiliated with Supercell.</span><span>Built to help you progress without spending.</span></footer>
-</main><script src="./app.js?v=20261230-level-clean-2"></script></body></html>
+</main><script src="./app.js?v=20261231-abc-upgrade-1"></script></body></html>
