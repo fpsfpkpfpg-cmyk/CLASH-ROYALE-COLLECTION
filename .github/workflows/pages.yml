@@ -71,6 +71,14 @@ jobs:
             battleError = error.message;
             console.warn('Battlelog indisponible : ' + battleError);
           }
+          let catalog = [];
+          try {
+            const response = await get('/cards');
+            catalog = Array.isArray(response.items) ? response.items : Array.isArray(response) ? response : [];
+            console.log('Catalogue global récupéré : ' + catalog.length + ' cartes.');
+          } catch (error) {
+            console.warn('Catalogue global indisponible : ' + error.message);
+          }
           const usage = new Map();
           const recentBattles = (Array.isArray(battles) ? battles : []).slice(0, 30).map((battle) => {
             const own = battle.team?.[0] || {};
@@ -83,23 +91,32 @@ jobs:
             } else if (Number.isFinite(own.crowns) && Number.isFinite(enemy.crowns)) {
               result = own.crowns > enemy.crowns ? "win" : own.crowns < enemy.crowns ? "loss" : "draw";
             }
+            const mode = battle.gameMode?.name || battle.type || "Unknown";
+            const ranked = /pathOfLegend|ranked/i.test(String(battle.type || "") + " " + mode);
+            const deck = (own.cards || []).map(card => card.name).filter(Boolean);
             return {
               time: battle.battleTime || "",
               type: battle.type || "",
-              mode: battle.gameMode?.name || battle.type || "Combat",
-              ranked: battle.type === "pathOfLegend",
+              mode,
+              ranked,
               result,
               crowns: own.crowns ?? null,
               opponentCrowns: enemy.crowns ?? null,
-              opponent: enemy.name || "Adversaire"
+              opponent: enemy.name || "Opponent",
+              deck
             };
           });
           let battleCount = 0;
-          for (const battle of Array.isArray(battles) ? battles : []) {
-            const own = battle.team?.[0];
-            if (!own?.cards) continue;
+          for (const battle of recentBattles) {
+            if (!battle.deck.length) continue;
             battleCount++;
-            for (const card of own.cards) usage.set(card.name, (usage.get(card.name) || 0) + 1);
+            for (const name of battle.deck) {
+              const stats = usage.get(name) || { played: 0, wins: 0, losses: 0 };
+              stats.played++;
+              if (battle.result === "win") stats.wins++;
+              if (battle.result === "loss") stats.losses++;
+              usage.set(name, stats);
+            }
           }
           const collectionBadge = (player.badges || []).find(b => b.name === "CollectionLevel");
           const collectionLevel = Number(player.collectionLevel) > 0
@@ -108,24 +125,41 @@ jobs:
           player.collectionLevel = collectionLevel;
           // Supercell API levels are rarity-relative (e.g. a Legendary level 8 is game level 16).
           // Convert every card to the current unified in-game scale, where the cap is 16.
-          player.cards = (player.cards || []).map(card => {
-            const used = usage.get(card.name) || 0;
-            const apiMaxLevel = Number(card.maxLevel);
-            const apiLevel = Number(card.level);
-            const displayLevel = Number(card.displayLevel);
-            const level = Number.isFinite(displayLevel) && displayLevel > 0
-              ? displayLevel
-              : Number.isFinite(apiLevel) && Number.isFinite(apiMaxLevel)
-                ? Math.min(16, apiLevel + Math.max(0, 16 - apiMaxLevel))
-                : apiLevel;
+          const startLevel = { common: 1, rare: 3, epic: 6, legendary: 9, champion: 11 };
+          const ownedCards = player.cards || [];
+          const catalogueSource = catalog.length ? catalog : ownedCards;
+          player.catalogueComplete = catalog.length > 0;
+          player.cards = catalogueSource.map(baseCard => {
+            const card = ownedCards.find(item => item.name === baseCard.name);
+            const rarity = String(baseCard.rarity?.name || baseCard.rarity || card?.rarity?.name || card?.rarity || "").toLowerCase();
+            const apiMaxLevel = Number(card?.maxLevel);
+            const apiLevel = Number(card?.level);
+            const displayLevel = Number(card?.displayLevel);
+            const level = card
+              ? Number.isFinite(displayLevel) && displayLevel > 0
+                ? displayLevel
+                : Number.isFinite(apiLevel) && Number.isFinite(apiMaxLevel)
+                  ? Math.min(16, apiLevel + Math.max(0, 16 - apiMaxLevel))
+                  : apiLevel
+              : (startLevel[rarity] || 1);
+            const stats = usage.get(baseCard.name) || { played: 0, wins: 0, losses: 0 };
+            const played = stats.played;
+            const decided = stats.wins + stats.losses;
             return {
-              ...card,
-              apiLevel,
-              apiMaxLevel,
-              level,
+              ...baseCard,
+              ...(card || {}),
+              rarity,
+              apiLevel: Number.isFinite(apiLevel) ? apiLevel : null,
+              apiMaxLevel: Number.isFinite(apiMaxLevel) ? apiMaxLevel : null,
+              level: Number.isFinite(level) ? level : (startLevel[rarity] || 1),
               maxLevel: 16,
-              usageBattles: used,
-              usageRate: battleCount ? Math.round(used / battleCount * 100) : 0
+              count: Number(card?.count) || 0,
+              unlocked: Boolean(card),
+              usageBattles: played,
+              usageRate: battleCount ? Math.round(played / battleCount * 100) : 0,
+              cardWins: stats.wins,
+              cardLosses: stats.losses,
+              cardWinRate: decided ? Math.round(stats.wins / decided * 1000) / 10 : null
             };
           });
           fs.mkdirSync('_site/data', { recursive: true });
