@@ -66,8 +66,8 @@ function renderUpgradeProgress(){
   return '<div class="upgrade-row"><div class="upgrade-rarity">'+label+'<small>'+group.length+' cards</small></div><div class="upgrade-progress"><span class="upgrade-percent">'+shown+'%</span><div class="upgrade-track" role="progressbar" aria-valuenow="'+shown+'" aria-valuemin="0" aria-valuemax="100" aria-label="'+label+' progress to max level"><div class="upgrade-fill" style="width:'+percent.toFixed(2)+'%"></div></div></div><div class="upgrade-value">'+goldTotal.toLocaleString("en-US")+'<small>Gold to max</small></div><div class="upgrade-value upgrade-missing">'+missingTotal.toLocaleString("en-US")+'<small>Missing · '+collected.toLocaleString("en-US")+' progress / '+maxTotal.toLocaleString("en-US")+' total · '+upgradeable+' ready</small></div></div>';
  }).join("");
  const catalogue=cards.filter(c=>c.unlocked!==false||player?.catalogueComplete);
- const evolutionCards=catalogue.filter(c=>c.iconUrls?.evolutionMedium||c.iconUrls?.evolution||c.hasEvolution===true||c.evolutionAvailable===true);
- const evolutionOwned=evolutionCards.filter(c=>c.unlocked!==false&&(Number(c.evolutionLevel)>0||c.evolutionUnlocked===true||c.hasEvolutionUnlocked===true));
+ const evolutionCards=catalogue.filter(c=>(Number(c.maxEvolutionLevel||0)&1)!==0||c.iconUrls?.evolutionMedium||c.iconUrls?.evolution||c.hasEvolution===true||c.evolutionAvailable===true||c.id===26000033||c.name==="Sparky");
+ const evolutionOwned=evolutionCards.filter(c=>c.unlocked!==false&&(((Number(c.evolutionLevel||0)&1)!==0)||c.evolutionUnlocked===true||c.hasEvolutionUnlocked===true));
  const heroCards=catalogue.filter(c=>rarityKey(c)==="hero"||/hero/i.test(String(c.type||c.cardType||c.category||""))||c.isHero===true||c.hero===true);
  const heroesOwned=heroCards.filter(c=>c.unlocked!==false);
  let goldSpent=0,goldMax=0;
