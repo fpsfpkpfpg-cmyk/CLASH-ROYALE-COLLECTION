@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<defs>
+ <linearGradient id="metal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffe0e4"/><stop offset=".28" stop-color="#e85c69"/><stop offset=".65" stop-color="#761d3a"/><stop offset="1" stop-color="#ffe0e4"/></linearGradient>
+ <linearGradient id="inner" x1="0" y1="0" x2="0.8" y2="1"><stop stop-color="#e85c69"/><stop offset="1" stop-color="#761d3a"/></linearGradient>
+</defs>
+<path d="M256 12 344 62 455 70 492 112 480 376 256 500 32 376 20 112 57 70 168 62Z" fill="#17243a" stroke="#ffe0e4" stroke-width="12" stroke-linejoin="round"/>
+<path d="M256 30 336 78 440 86 468 120 456 360 256 472 56 360 44 120 72 86 176 78Z" fill="url(#metal)" stroke="#fff4c4" stroke-width="7" stroke-linejoin="round"/>
+<path d="M256 65 321 104 410 112 429 139 418 338 256 430 94 338 83 139 102 112 191 104Z" fill="url(#inner)" stroke="#fff1b4" stroke-width="8" stroke-linejoin="round"/>
+<path d="M256 95 256 395" stroke="#fff" stroke-opacity=".16" stroke-width="6"/>
+<path d="M132 190 190 218 222 157 256 143 290 157 322 218 380 190 362 272 150 272Z" fill="#ffe0e4" stroke="#761d3a" stroke-width="10" stroke-linejoin="round"/>
+<path d="M256 190 286 220 256 250 226 220Z" fill="#fff8d5" stroke="#761d3a" stroke-width="8"/>
+<path d="M150 290 Q256 260 362 290 L352 350 Q256 395 160 350Z" fill="url(#metal)" stroke="#761d3a" stroke-width="10"/>
+<text x="256" y="338" text-anchor="middle" font-family="Arial,sans-serif" font-size="58" font-weight="900" fill="#34213a" stroke="#fff0b0" stroke-width="2" paint-order="stroke">VI</text>
+</svg>
