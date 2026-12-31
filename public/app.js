@@ -17,7 +17,7 @@ function rankedName(p){
 function rankedImage(p){
  const n=Number(p.currentPathOfLegendSeasonResult?.leagueNumber);
  const images={1:"master-1",2:"master-2",3:"master-3",4:"champion-tier",5:"grand-champion",6:"royal-champion",7:"ultimate-champion"};
- return "assets/rank-"+(images[n]||"unranked")+".webp?v=20261231-official";
+ return n>=1&&n<=7?"assets/rank-"+images[n]+".webp?v=20261231-official":"assets/rank-unranked.svg?v=20261231-audit";
 }
 function parseBattleDate(s){
  const m=/^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})/.exec(s||"");
@@ -147,7 +147,7 @@ function saveProgressSnapshot(data){
  const maxed=unlocked.filter(c=>cardLevel(c)>=16).length;
  const missing=unlocked.reduce((sum,c)=>sum+(cardLevel(c)>=16?0:Math.max(0,cardsNeeded(c)-Math.max(0,Number(c.count)||0))),0);
  const gold=unlocked.reduce((sum,c)=>sum+goldNeeded(c),0);
- const snapshot={generatedAt:stamp,maxed,unlocked:unlocked.length,average:unlocked.length?unlocked.reduce((s,c)=>s+cardLevel(c),0)/unlocked.length:0,missing,gold,wins:Number(data.player.wins)||0,trophies:Number(data.player.trophies)||0};
+ const tag=String(data.tag||data.player.tag||"").trim().replace(/^#/,"").toUpperCase();const snapshot={tag,generatedAt:stamp,maxed,unlocked:unlocked.length,average:unlocked.length?unlocked.reduce((s,c)=>s+cardLevel(c),0)/unlocked.length:0,missing,gold,wins:Number(data.player.wins)||0,trophies:Number(data.player.trophies)||0};
  history.push(snapshot);history.sort((a,b)=>Date.parse(a.generatedAt)-Date.parse(b.generatedAt));
  try{localStorage.setItem("cc_progress_history",JSON.stringify(history.slice(-1000)));}catch{}
 }
@@ -155,7 +155,7 @@ function saveProgressSnapshot(data){
 function renderHistory(){
  const root=$("progressHistory");if(!root)return;
  if(!player){root.innerHTML='<p class="muted">Sync a player tag to view account progress history.</p>';return;}
- const all=loadProgressHistory(),now=Date.now(),cutoff=historyPeriod==="all"?0:now-Number(historyPeriod)*86400000;
+ const activeTag=String(player.tag||"").trim().replace(/^#/,"").toUpperCase(),all=loadProgressHistory().filter(x=>x.tag===activeTag),now=Date.now(),cutoff=historyPeriod==="all"?0:now-Number(historyPeriod)*86400000;
  const points=all.filter(x=>Date.parse(x.generatedAt)>=cutoff);
  if(!points.length){root.innerHTML='<p class="muted">History starts with each new published account sync. It is stored locally in this browser.</p>';return;}
  const first=points[0],last=points[points.length-1],delta=(key)=>last[key]-first[key],fmt=n=>Math.round(n).toLocaleString("en-US");
@@ -220,7 +220,7 @@ function renderDeckIntelligence(){
  const rarity={};chosen.forEach(c=>rarity[rarityKey(c)]=(rarity[rarityKey(c)]||0)+1);
  const ready=chosen.filter(c=>c.unlocked!==false&&cardLevel(c)<16&&nextCardRequirement(c)>0&&Number(c.count||0)>=nextCardRequirement(c)).length;
  const locked=chosen.filter(c=>c.unlocked===false).length;
- root.innerHTML='<div class="new-feature-grid"><div class="new-feature-card"><small>AVERAGE ELIXIR</small><strong>'+(avg===null?"N/A":avg.toFixed(2))+'</strong><small>'+costs.length+' / '+chosen.length+' cards with elixir data</small></div><div class="new-feature-card"><small>AVERAGE CARD LEVEL</small><strong>'+avgLevel.toFixed(1)+' / 16</strong><small>'+ready+' cards upgradeable · '+locked+' locked</small></div><div class="new-feature-card"><small>DECK COMPOSITION</small><strong>'+chosen.length+' / 8</strong><small>'+Object.entries(rarity).map(([k,v])=>esc(k)+': '+v).join(' · ')+'</small></div></div><div class="new-feature-list">'+chosen.map(c=>'<div class="new-feature-row"><span>'+esc(c.name)+'</span><b>Lvl '+cardLevel(c)+(Number.isFinite(Number(c.elixirCost))?' · '+Number(c.elixirCost)+' elixir':'')+'</b></div>').join("")+'</div><p class="new-feature-note">Elixir is shown only when supplied by the card catalogue. This is a composition summary, not an automated tactical rating.</p>';
+ root.innerHTML='<div class="new-feature-grid"><div class="new-feature-card"><small>AVERAGE ELIXIR</small><strong>'+(avg===null?"N/A":avg.toFixed(2))+'</strong><small>'+costs.length+' / '+chosen.length+' cards with elixir data</small></div><div class="new-feature-card"><small>AVERAGE CARD LEVEL</small><strong>'+avgLevel.toFixed(1)+' / 16</strong><small>'+ready+' cards upgradeable · '+locked+' locked</small></div><div class="new-feature-card"><small>DECK COMPOSITION</small><strong>'+chosen.length+' / 8</strong><small>'+Object.entries(rarity).map(([k,v])=>esc(k)+': '+v).join(' · ')+'</small></div></div><div class="new-feature-list">'+chosen.map(c=>'<div class="new-feature-row"><span>'+esc(c.name)+'</span><b>Lvl '+cardLevel(c)+(c.elixirCost!==null&&c.elixirCost!==undefined&&c.elixirCost!==""&&Number.isFinite(Number(c.elixirCost))?' · '+Number(c.elixirCost)+' elixir':'')+'</b></div>').join("")+'</div><p class="new-feature-note">Elixir is shown only when supplied by the card catalogue. This is a composition summary, not an automated tactical rating.</p>';
 }
 function renderMatchupDashboard(){
  const root=$("matchupDashboardContent");if(!root)return;
