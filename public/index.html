@@ -154,6 +154,31 @@ body.modal-open{overflow:hidden}
 .history-tabs{display:flex;gap:5px;padding:4px;background:#091a35;border-radius:9px}.history-tab{border:0;border-radius:7px;background:transparent;color:#aabed8;padding:8px 11px;font:800 10px 'Nunito';cursor:pointer}.history-tab.active{background:linear-gradient(#56b4ff,#2182d7);color:white}.history-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}.history-stat{display:flex;flex-direction:column;gap:5px;padding:12px;background:#0d223c;border:1px solid #385b7e;border-radius:10px}.history-stat>span{font-size:10px;color:#a9bdd5}.history-stat strong{font:22px 'Lilita One';color:var(--gold)}.history-stat small{font-size:9px}.history-stat .positive{color:#7de0aa}.history-stat .negative{color:#ff9b8c}.history-stat .neutral{color:#9eb4cc}.history-note{font-size:10px;margin:12px 0 0}.collection-controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:12px 0}.collection-controls label{display:flex;flex-direction:column;gap:5px;color:#a9bdd5;font-size:10px}.collection-controls select{width:100%;background:#0a1a30;border:1px solid #52769a;border-radius:8px;padding:9px;color:#fff8e9;font:700 11px 'Nunito'}.selection-summary{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 12px;padding:10px 12px;border:1px solid #52769a;border-radius:9px;background:#0d223c;font-size:10px;color:#c5d8ec}.selection-summary strong{color:#ffe08a}.selection-summary span{color:#a9bdd5}.clear-selection{margin-left:auto;border:1px solid #7895b4;border-radius:7px;padding:6px 9px;background:#173654;color:#fff;font:800 10px 'Nunito';cursor:pointer}.card-collection-item{display:flex;align-items:center;gap:5px;min-width:0}.card-collection-item .cardrow{flex:1;min-width:0}.card-select{display:grid;place-items:center;flex:0 0 18px}.card-select input{width:14px;height:14px;accent-color:#e9bd57;cursor:pointer;padding:0}
 @media(max-width:700px){.history-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.collection-controls{grid-template-columns:1fr 1fr}.history-panel .sectionhead{align-items:flex-start}}@media(max-width:480px){.collection-controls{grid-template-columns:1fr}.history-tabs{width:100%}.history-tab{flex:1}}
 
+
+/* Battle Analytics: readable, spaced win-rate cards */
+#battleAnalytics .analytics-columns{display:grid;grid-template-columns:1.05fr 1fr 1fr;gap:16px;align-items:stretch}
+#battleAnalytics .analytics-columns>section{min-width:0;padding:16px;border:1px solid #355a7e;border-radius:13px;background:linear-gradient(155deg,#102945,#0b2039)}
+#battleAnalytics .analytics-columns>section>h3{margin:0 0 15px;color:#f5cf72;font-family:'Lilita One',system-ui,sans-serif;font-size:19px;line-height:1.2}
+#battleAnalytics .analytics-columns>section:first-child{display:flex;flex-direction:column;gap:10px}
+#battleAnalytics .mode-performance{display:block;margin:0;padding:13px 14px;border:1px solid #355b7e;border-radius:10px;background:linear-gradient(145deg,#193957,#122b47);box-shadow:inset 0 1px #ffffff0a}
+#battleAnalytics .mode-performance-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#battleAnalytics .mode-title{display:flex;flex-direction:column;gap:4px;min-width:0}
+#battleAnalytics .mode-title b{font-size:13px;line-height:1.35;color:#fff4dc}
+#battleAnalytics .mode-title small{font-size:10px;line-height:1.3;color:#9eb6cf}
+#battleAnalytics .mode-rate{flex:none;font-family:'Lilita One',system-ui,sans-serif;font-size:23px;line-height:1;color:#f5cf72}
+#battleAnalytics .mode-bar{height:9px;display:flex;overflow:hidden;border-radius:20px;background:#30445e;margin:12px 0 9px}
+#battleAnalytics .mode-wins{height:100%;background:linear-gradient(90deg,#28b879,#70e5aa)}
+#battleAnalytics .mode-losses{height:100%;background:linear-gradient(90deg,#c64d60,#ed858d)}
+#battleAnalytics .mode-performance-foot{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:10px;color:#c0d0e0}
+#battleAnalytics .mode-performance-foot>span{display:inline-flex;align-items:center;gap:5px}
+#battleAnalytics .mode-performance-foot .mode-sample{margin-left:auto;color:#91aac4;white-space:nowrap}
+#battleAnalytics .analytics-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:11px 0;border-bottom:1px solid #ffffff12}
+#battleAnalytics .analytics-row:last-child{border-bottom:0}
+#battleAnalytics .analytics-row b{flex:1;min-width:100px}
+#battleAnalytics .analytics-row strong{color:#79e6b4;white-space:nowrap}
+@media(max-width:900px){#battleAnalytics .analytics-columns{grid-template-columns:1fr 1fr}#battleAnalytics .analytics-columns>section:first-child{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr}#battleAnalytics .analytics-columns>section:first-child>h3{grid-column:1/-1}}
+@media(max-width:600px){#battleAnalytics .analytics-columns{grid-template-columns:1fr;gap:12px}#battleAnalytics .analytics-columns>section:first-child{grid-column:auto;display:flex;flex-direction:column}#battleAnalytics .mode-performance{padding:12px}}
+
 </style>
 <style>
 /* A/B/C feature styling — matched to the existing blue dashboard theme */
