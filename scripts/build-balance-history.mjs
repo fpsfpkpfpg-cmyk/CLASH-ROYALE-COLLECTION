@@ -2,7 +2,7 @@ import fs from "node:fs";
 
 const years = Array.from({ length: 11 }, (_, i) => 2026 - i);
 const months = "January February March April May June July August September October November December".split(" ");
-const datePattern = new RegExp("^(" + months.join("|") + ")\s+\d{1,2},\s+\d{4}$");
+const datePattern = /^(January|February|March|April|May|June|July|August|September|October|November|December)\s+\d{1,2},\s+\d{4}$/;
 const decode = (s) => s
   .replace(/&nbsp;|&#160;/g, " ")
   .replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">")
