@@ -160,7 +160,7 @@ function render(){
   const level=cardLevel(c),locked=c.unlocked===false,ready=!locked&&level<16&&Number(c.count||0)>=nextCardRequirement(c);
   return c.name.toLowerCase().includes(q)&&(rarityFilter==="all"||rarityKey(c)===rarityFilter)&&(statusFilter==="all"||(statusFilter==="locked"&&locked)||(statusFilter==="maxed"&&level>=16)||(statusFilter==="upgradeable"&&ready)||(statusFilter==="not-ready"&&!locked&&level<16&&!ready));
  }).sort((a,b)=>sortMode==="name"?a.name.localeCompare(b.name):sortMode==="level"?cardLevel(b)-cardLevel(a):sortMode==="upgrade"?goldNeeded(a)-goldNeeded(b):sortMode==="missing"?cardsNeeded(a)-Math.max(0,Number(a.count)||0)-(cardsNeeded(b)-Math.max(0,Number(b.count)||0)):0);
- const isTowerTroop=c=>String(c.type||"").toLowerCase().replace(/[^a-z]/g,"")==="towertroop";
+ const isTowerTroop=c=>{const type=[c.type?.name,c.type,c.cardType?.name,c.cardType,c.category?.name,c.category].map(v=>String(v||"").toLowerCase().replace(/[^a-z]/g,""));const name=String(c.name||"").toLowerCase().replace(/[^a-z]/g,"");return type.some(v=>v==="towertroop"||v==="towertroops"||v==="towerunit")||["princesstower","cannoneer","daggerduchess","royalchef"].includes(name);};
  const renderRows=group=>group.map(c=>{
   const level=cardLevel(c),maxed=level>=16,locked=c.unlocked===false,needed=nextCardRequirement(c),owned=Math.max(0,Number(c.count)||0),upgradeable=!locked&&!maxed&&needed>0&&owned>=needed;
   const levelLabel=maxed?'MAX':locked?'LOCKED':level;
