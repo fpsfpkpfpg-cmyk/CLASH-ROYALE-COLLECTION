@@ -244,6 +244,6 @@ $("load").onclick=sync;$("filter").oninput=render;
 $("changePlayer").onclick=()=>{const tag=$("tag").value.trim().replace(/^#/,"").toUpperCase();if(!/^[0289PYLQGRJCUV]{3,15}$/.test(tag)){alert("Enter a valid Clash Royale player tag.");return;}sync();};
 ["rarityFilter","statusFilter","sortCards"].forEach(id=>$(id)?.addEventListener("change",render));
 document.querySelectorAll(".history-tab").forEach(btn=>btn.addEventListener("click",()=>{historyPeriod=btn.dataset.period;document.querySelectorAll(".history-tab").forEach(b=>b.classList.toggle("active",b===btn));renderHistory();}));
-try{localStorage.removeItem("cc_player_tag");}catch{}
+try{const savedTag=localStorage.getItem("cc_player_tag");if(savedTag&&/^[0289PYLQGRJCUV]{3,15}$/i.test(savedTag.replace(/^#/,"").trim()))$("tag").value="#"+savedTag.replace(/^#/,"").trim().toUpperCase();}catch{}
 loadResources();renderHistory();
 document.querySelectorAll("[data-deck-slot]").forEach(select=>select.addEventListener("change",()=>{if(select.value&&[...document.querySelectorAll("[data-deck-slot]")].some(other=>other!==select&&other.value===select.value)){select.value="";}renderPlanner();renderDeckIntelligence();}));
