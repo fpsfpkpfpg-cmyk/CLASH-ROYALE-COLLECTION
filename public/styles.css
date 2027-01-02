@@ -254,3 +254,15 @@ body.modal-open{overflow:hidden}
 .best-deck-stats span{font-size:10px;font-weight:800}
 .best-deck-stats small{font-size:9px;color:#9eb5cf}
 @media(max-width:700px){.best-deck-row{gap:7px}.best-deck-cards{grid-template-columns:repeat(4,minmax(0,1fr));gap:3px}.best-deck-card-art,.best-deck-card-placeholder{height:48px}.best-deck-card>span:last-child{font-size:7px}.best-deck-stats{flex-basis:68px}.best-deck-stats strong{font-size:16px}}
+
+/* Best deck performance details below the card lineup */
+.best-deck-row{display:flex;flex-direction:column;align-items:stretch;gap:8px}
+.best-deck-cards{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px;width:100%}
+.best-deck-stats{display:grid;grid-template-columns:auto auto 1fr;align-items:center;justify-content:start;column-gap:9px;row-gap:5px;width:100%;flex:auto;text-align:left}
+.best-deck-stats strong{font-size:16px}
+.best-deck-stats span{font-size:10px}
+.best-deck-stats small{justify-self:end;font-size:9px}
+.best-deck-winbar{grid-column:1/-1;display:flex;overflow:hidden;width:100%;height:7px;border-radius:10px;background:#a93e50;box-shadow:inset 0 1px 2px #0006}
+.best-deck-winbar-wins{display:block;height:100%;background:linear-gradient(90deg,#35bd65,#80ed82)}
+.best-deck-winbar-losses{display:block;height:100%;background:linear-gradient(90deg,#d94e61,#a92d49)}
+@media(max-width:700px){.best-deck-cards{grid-template-columns:repeat(8,minmax(0,1fr));gap:3px}.best-deck-card-art,.best-deck-card-placeholder{height:48px}.best-deck-card>span:last-child{font-size:7px}.best-deck-stats{grid-template-columns:auto auto 1fr}.best-deck-stats small{font-size:8px}}
