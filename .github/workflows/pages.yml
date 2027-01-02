@@ -26,6 +26,8 @@ jobs:
           node-version: 22
       - name: Validate dashboard JavaScript
         run: node --check public/app.js
+      - name: Validate Cloudflare Worker JavaScript
+        run: node --check worker.js
       - name: Prepare static site
         run: |
           mkdir -p _site
