@@ -1,4 +1,4 @@
-name = "clash-command-api"
+name = "clash-royale-collection"
 main = "worker.js"
 compatibility_date = "2026-12-31"
 workers_dev = true
