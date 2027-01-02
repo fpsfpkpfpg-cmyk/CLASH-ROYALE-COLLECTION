@@ -33,8 +33,13 @@ function renderBattles(){
  $("battleSummary").textContent=list.length+(list.length===1?" battle shown":" battles shown")+(battleFilter==="ranked"?" in Ranked mode":battleFilter==="crownSeries"?" in Crown Series":" · "+recentBattles.filter(b=>b.ranked).length+" Ranked · "+recentBattles.filter(b=>b.crownSeries).length+" Crown Series")+(battleErrorMessage?" · partial data":"");
  $("battleStrip").innerHTML=list.length?list.slice().reverse().map((b,i)=>{
   const d=parseBattleDate(b.time),label=(d?d.toLocaleString("en-US"):"Unknown date")+" · "+b.mode+" · "+b.opponent+" · "+(b.crowns??"?")+"-"+(b.opponentCrowns??"?");
-  return '<button type="button" class="battle-bar '+esc(b.result)+'" data-battle-index="'+i+'" title="'+esc(label)+'" aria-label="Open battle details: '+esc(label)+'"></button>';
+  return '<button type="button" class="battle-bar '+esc(b.result)+'" data-battle-index="'+i+'" onclick="openBattleModalByIndex('+i+')" title="'+esc(label)+'" aria-label="Open battle details: '+esc(label)+'"></button>';
  }).join(""):'<div class="empty">No battles in this category among the available recent battles.</div>';
+}
+function openBattleModalByIndex(index){
+ const list=recentBattles.filter(b=>battleFilter==="all"||(battleFilter==="ranked"&&b.ranked)||(battleFilter==="crownSeries"&&b.crownSeries)).slice().reverse();
+ const battle=list[Number(index)];
+ if(battle)openBattleModal(battle);
 }
 function battleCardArt(name){
  const card=cards.find(c=>c.name===name);
