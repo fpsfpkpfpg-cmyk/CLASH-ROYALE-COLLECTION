@@ -24,7 +24,7 @@ function json(data, status = 200, origin = "") {
   if (!origin || ALLOWED_ORIGINS.has(origin) || origin.startsWith("http://localhost:")) {
     headers["Access-Control-Allow-Origin"] = origin || "*";
   }
-  return new Response(JSON.stringify(data), { status, headers });
+  return new Response(status === 204 ? null : JSON.stringify(data), { status, headers });
 }
 
 async function cr(pathname, env) {
