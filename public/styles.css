@@ -210,3 +210,33 @@ body.modal-open{overflow:hidden}
 .rank-badge .rank-emoji{font-size:58px;line-height:64px;filter:drop-shadow(0 3px 4px #0008)}.profile-metric .rank-emoji{font-size:31px;line-height:34px;flex-shrink:0}@media(max-width:700px){.rank-badge .rank-emoji{font-size:36px;line-height:40px}}
 
 @media(max-width:700px){.profile-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.profile-metric{min-width:0;padding:9px 8px;gap:6px}.profile-metric b{font-size:clamp(16px,4vw,22px)}.profile-metric small{font-size:8px;letter-spacing:.6px}.battle-tabs{flex-wrap:wrap}.battle-tab{padding:8px 10px}}
+
+/* Clickable battle history and match detail modal */
+.battle-bar{border:0;padding:0;cursor:pointer;appearance:none;transition:filter .15s,transform .15s;flex-shrink:1}
+.battle-bar:focus-visible{outline:2px solid #ffe08a;outline-offset:3px}
+.battle-modal[hidden]{display:none}
+.battle-modal{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:22px}
+.battle-modal-backdrop{position:absolute;inset:0;background:#030b18d9;backdrop-filter:blur(7px)}
+.battle-modal-dialog{position:relative;z-index:1;width:min(920px,100%);max-height:min(90vh,850px);overflow:auto;padding:28px;border:1px solid #6487b1;border-radius:18px;background:linear-gradient(145deg,#193c67,#102744 58%,#311d3b);box-shadow:0 24px 80px #000b;color:#fff}
+.battle-modal-close{position:absolute;right:14px;top:10px;width:38px;height:38px;border:1px solid #7795b8;border-radius:50%;background:#0b1c34;color:#fff;font-size:27px;line-height:1;cursor:pointer}
+.battle-modal-kicker{font-size:10px;letter-spacing:2px;color:#a9c5e5;font-weight:1000}
+.battle-modal-dialog h2{margin:5px 48px 2px 0;font:400 27px 'Lilita One',sans-serif;color:#fff1cf}
+.battle-modal-date{margin:0;color:#a9bdd5;font-size:11px}
+.battle-modal-score{display:grid;grid-template-columns:1fr 1.2fr 1fr;align-items:center;gap:12px;margin:20px 0;padding:17px;border:1px solid #567aa1;border-radius:13px;background:linear-gradient(100deg,#1d4e88,#152d50 50%,#54283f);text-align:center}
+.battle-modal-score>div:first-child,.battle-modal-score>div:last-child{display:grid;gap:3px}
+.battle-modal-score strong{font:400 38px 'Lilita One',sans-serif;color:#fff}
+.battle-modal-score span{font-size:10px;font-weight:900;color:#c2d4e9;overflow-wrap:anywhere}
+.battle-modal-outcome b{display:block;font:400 21px 'Lilita One',sans-serif}
+.battle-modal-outcome small{display:block;margin-top:3px;color:#b5c8df;font-weight:1000}
+.battle-modal-score.win .battle-modal-outcome b{color:#7df36c}.battle-modal-score.loss .battle-modal-outcome b{color:#ff8585}.battle-modal-score.draw .battle-modal-outcome b{color:#c8d7e8}
+.battle-modal-decks{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.battle-modal-decks section{min-width:0;padding:15px;border:1px solid #47688c;border-radius:12px;background:#071b32a8}
+.battle-modal-decks h3{margin:0 0 12px;font:400 13px 'Lilita One',sans-serif;letter-spacing:1px;color:#ffe08a}
+.battle-modal-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.battle-modal-card{display:flex;min-width:0;flex-direction:column;align-items:center;gap:5px;text-align:center}
+.battle-modal-card-art{width:100%;height:clamp(72px,11vw,112px);object-fit:contain;filter:drop-shadow(0 4px 5px #0009)}
+.battle-modal-card span:last-child{font-size:9px;font-weight:900;color:#d9e7f5;overflow-wrap:anywhere}
+.battle-modal-card-placeholder{display:grid;place-items:center;width:100%;height:90px;border-radius:8px;background:#28496a;color:#f4c968;font-size:28px}
+.battle-modal-empty{grid-column:1/-1;color:#9eb5cf;font-size:11px}
+.battle-modal-open{overflow:hidden}
+@media(max-width:620px){.battle-modal{padding:9px}.battle-modal-dialog{padding:20px 13px;max-height:94vh}.battle-modal-decks{grid-template-columns:1fr;gap:10px}.battle-modal-grid{gap:6px}.battle-modal-card-art{height:82px}.battle-modal-score{padding:12px 7px;gap:5px}.battle-modal-score strong{font-size:30px}.battle-modal-score span{font-size:8px}.battle-modal-outcome b{font-size:17px}.battle-modal-dialog h2{font-size:22px}}
