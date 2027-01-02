@@ -33,9 +33,43 @@ function renderBattles(){
  $("battleSummary").textContent=list.length+(list.length===1?" battle shown":" battles shown")+(battleFilter==="ranked"?" in Ranked mode":battleFilter==="crownSeries"?" in Crown Series":" · "+recentBattles.filter(b=>b.ranked).length+" Ranked · "+recentBattles.filter(b=>b.crownSeries).length+" Crown Series")+(battleErrorMessage?" · partial data":"");
  $("battleStrip").innerHTML=list.length?list.slice().reverse().map((b,i)=>{
   const d=parseBattleDate(b.time),label=(d?d.toLocaleString("en-US"):"Unknown date")+" · "+b.mode+" · "+b.opponent+" · "+(b.crowns??"?")+"-"+(b.opponentCrowns??"?");
-  return '<div class="battle-bar '+b.result+'" title="'+esc(label)+'" aria-label="'+esc(label)+'"></div>';
+  return '<button type="button" class="battle-bar '+esc(b.result)+'" data-battle-index="'+i+'" title="'+esc(label)+'" aria-label="Open battle details: '+esc(label)+'"></button>';
  }).join(""):'<div class="empty">No battles in this category among the available recent battles.</div>';
 }
+function battleCardArt(name){
+ const card=cards.find(c=>c.name===name);
+ return card?art(card,"battle-modal-card-art"):'<span class="battle-modal-card-placeholder">♛</span>';
+}
+function ensureBattleModal(){
+ let modal=$("battleModal");
+ if(modal)return modal;
+ modal=document.createElement("div");
+ modal.id="battleModal";modal.className="battle-modal";modal.hidden=true;
+ modal.innerHTML='<div class="battle-modal-backdrop" data-battle-close></div><section class="battle-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="battleModalTitle"><button type="button" class="battle-modal-close" data-battle-close aria-label="Close battle details">×</button><div id="battleModalContent"></div></section>';
+ document.body.appendChild(modal);
+ modal.addEventListener("click",e=>{if(e.target.closest("[data-battle-close]"))closeBattleModal();});
+ return modal;
+}
+function closeBattleModal(){
+ const modal=$("battleModal");if(!modal)return;
+ modal.hidden=true;document.body.classList.remove("battle-modal-open");
+}
+function openBattleModal(b){
+ const modal=ensureBattleModal(),date=parseBattleDate(b.time);
+ const resultLabel=b.result==="win"?"Victory":b.result==="loss"?"Defeat":b.result==="draw"?"Draw":"Result unknown";
+ const resultClass=b.result==="win"?"win":b.result==="loss"?"loss":"draw";
+ const modeLabel=({Ranked1v1_NewArena:"Ranked 1v1 · New Arena",Competitive_Multideck:"Crown Series · Multideck",CW_Battle_1v1:"Clan Wars · 1v1 Battle",CW_Duel_1v1:"Clan Wars · 1v1 Duel"}[b.mode]||String(b.mode||"Unknown").replace(/_/g," "));
+ const deck=(names)=>names?.length?names.map(name=>'<div class="battle-modal-card" title="'+esc(name)+'">'+battleCardArt(name)+'<span>'+esc(name)+'</span></div>').join(""):'<p class="battle-modal-empty">Card details unavailable</p>';
+ $("battleModalContent").innerHTML='<div class="battle-modal-kicker">BATTLE DETAILS</div><h2 id="battleModalTitle">'+esc(modeLabel)+'</h2><p class="battle-modal-date">'+esc(date?date.toLocaleString("en-US",{dateStyle:"medium",timeStyle:"short"}):"Date unavailable")+'</p><div class="battle-modal-score '+resultClass+'"><div><strong>'+(b.crowns??"—")+'</strong><span>YOU</span></div><div class="battle-modal-outcome"><b>'+resultLabel+'</b><small>VS</small></div><div><strong>'+(b.opponentCrowns??"—")+'</strong><span>'+esc(b.opponent||"Opponent")+'</span></div></div><div class="battle-modal-decks"><section><h3>YOUR DECK</h3><div class="battle-modal-grid">'+deck(b.deck)+'</div></section><section><h3>OPPONENT · '+esc(b.opponent||"Opponent")+'</h3><div class="battle-modal-grid">'+deck(b.enemyDeck)+'</div></section></div></section>';
+ modal.hidden=false;document.body.classList.add("battle-modal-open");
+ const close=modal.querySelector(".battle-modal-close");close?.focus();
+}
+$("battleStrip").addEventListener("click",e=>{
+ const button=e.target.closest("[data-battle-index]");if(!button)return;
+ const list=recentBattles.filter(b=>battleFilter==="all"||(battleFilter==="ranked"&&b.ranked)||(battleFilter==="crownSeries"&&b.crownSeries)).slice().reverse();
+ const battle=list[Number(button.dataset.battleIndex)];if(battle)openBattleModal(battle);
+});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeBattleModal();});
 document.querySelectorAll(".battle-tab").forEach(btn=>btn.addEventListener("click",()=>{
  battleFilter=btn.dataset.filter;
  document.querySelectorAll(".battle-tab").forEach(b=>b.classList.toggle("active",b===btn));
