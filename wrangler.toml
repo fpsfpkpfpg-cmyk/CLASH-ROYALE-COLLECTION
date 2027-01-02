@@ -1,0 +1,10 @@
+name = "clash-command-api"
+main = "worker.js"
+compatibility_date = "2026-12-31"
+workers_dev = true
+
+[vars]
+CLASH_ROYALE_API_BASE_URL = "https://proxy.royaleapi.dev/v1"
+
+[observability]
+enabled = true
