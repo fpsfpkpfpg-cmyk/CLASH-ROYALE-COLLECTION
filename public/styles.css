@@ -240,3 +240,17 @@ body.modal-open{overflow:hidden}
 .battle-modal-empty{grid-column:1/-1;color:#9eb5cf;font-size:11px}
 .battle-modal-open{overflow:hidden}
 @media(max-width:620px){.battle-modal{padding:9px}.battle-modal-dialog{padding:20px 13px;max-height:94vh}.battle-modal-decks{grid-template-columns:1fr;gap:10px}.battle-modal-grid{gap:6px}.battle-modal-card-art{height:82px}.battle-modal-score{padding:12px 7px;gap:5px}.battle-modal-score strong{font-size:30px}.battle-modal-score span{font-size:8px}.battle-modal-outcome b{font-size:17px}.battle-modal-dialog h2{font-size:22px}}
+
+/* Compact card-art layout for best-performing decks */
+.best-deck-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #ffffff16}
+.best-deck-row:last-child{border-bottom:0}
+.best-deck-cards{display:grid;grid-template-columns:repeat(4,minmax(0,48px));gap:5px;flex:1;min-width:0}
+.best-deck-card{display:flex;min-width:0;flex-direction:column;align-items:center;gap:3px;text-align:center}
+.best-deck-card-art{display:block;width:100%;height:62px;object-fit:contain;filter:drop-shadow(0 2px 3px #0008)}
+.best-deck-card>span:last-child{width:100%;font-size:8px;line-height:1.1;color:#c5d6e8;overflow-wrap:anywhere}
+.best-deck-card-placeholder{display:grid;place-items:center;width:100%;height:62px;border-radius:6px;background:#28496a;color:#f4c968}
+.best-deck-stats{display:flex;flex:0 0 84px;flex-direction:column;align-items:flex-end;gap:2px;text-align:right}
+.best-deck-stats strong{font-size:18px;color:#8df28a}
+.best-deck-stats span{font-size:10px;font-weight:800}
+.best-deck-stats small{font-size:9px;color:#9eb5cf}
+@media(max-width:700px){.best-deck-row{gap:7px}.best-deck-cards{grid-template-columns:repeat(4,minmax(0,1fr));gap:3px}.best-deck-card-art,.best-deck-card-placeholder{height:48px}.best-deck-card>span:last-child{font-size:7px}.best-deck-stats{flex-basis:68px}.best-deck-stats strong{font-size:16px}}
